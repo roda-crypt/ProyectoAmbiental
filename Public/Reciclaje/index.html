@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Impacto Ecológico</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Google Fonts: Poppins y Lato -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Lato:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome para los iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- jsPDF para la generación de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav class="main-nav">
+            <div class="logo">Tu Mundo Ambiental</div>
+            <button class="menu-toggle">☰</button>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Inicio</a></li>
+                <li><a href="../index.html">Calculadoras</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- SECCIÓN 1: HERO -->
+    <section id="hero">
+        <div id="particles-js"></div>
+        <div class="hero-content">
+            <h1>Mide tu Impacto Verde</h1>
+            <p>Cada kilogramo cuenta. Descubre tu huella positiva.</p>
+            <div class="input-group-hero">
+                <input type="text" id="user-name-hero" placeholder="¿Cuál es tu nombre?">
+                <button class="btn" onclick="startCalculator()">Empezar</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 2: CALCULADORA -->
+    <section id="calculator" class="container">
+        <div class="section-header">
+            <h2 id="welcome-message">¡Hola,!</h2>
+            <p>Registra los materiales que has reciclado este mes y ve tu impacto.</p>
+        </div>
+
+        <div class="materials-grid">
+            <div class="material-card">
+                <div class="icon"><i class="fas fa-wine-bottle"></i></div>
+                <label for="plastic">Plástico (kg)</label>
+                <input type="number" id="plastic" placeholder="0" min="0" step="0.1"
+                    oninput="updateProgress('plastic')">
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-plastic"></div>
+                </div>
+            </div>
+            <div class="material-card">
+                <div class="icon"><i class="fas fa-newspaper"></i></div>
+                <label for="paper">Papel y Cartón (kg)</label>
+                <input type="number" id="paper" placeholder="0" min="0" step="0.1" oninput="updateProgress('paper')">
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-paper"></div>
+                </div>
+            </div>
+            <div class="material-card">
+                <div class="icon"><i class="fas fa-drum-steelpan"></i></div>
+                <label for="cans">Latas de Aluminio (kg)</label>
+                <input type="number" id="cans" placeholder="0" min="0" step="0.1" oninput="updateProgress('cans')">
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-cans"></div>
+                </div>
+            </div>
+            <div class="material-card">
+                <div class="icon"><i class="fas fa-wine-glass"></i></div>
+                <label for="glass">Vidrio (kg)</label>
+                <input type="number" id="glass" placeholder="0" min="0" step="0.1" oninput="updateProgress('glass')">
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-glass"></div>
+                </div>
+            </div>
+            <div class="material-card">
+                <div class="icon"><i class="fas fa-recycle"></i></div>
+                <label for="other">Otros (kg)</label>
+                <input type="number" id="other" placeholder="0" min="0" step="0.1" oninput="updateProgress('other')">
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-other"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="calculate-btn-container">
+            <button class="btn" onclick="calculateImpact()">Calcular mi Impacto</button>
+        </div>
+
+        <!-- SECCIÓN 3: RESULTADOS -->
+        <div id="results">
+            <h3> ¡Tu esfuerzo está cambiando el mundo!</h3>
+            <div class="results-dashboard">
+                <div class="result-card">
+                    <div class="result-value" id="total-weight">0</div>
+                    <div class="result-label">Kilos Reciclados</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-value" id="co2-saved">0</div>
+                    <div class="result-label">kg de CO₂ Ahorrados</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-value" id="trees-equivalent">0</div>
+                    <div class="result-label">Árboles Plantados (eq.)</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-value" id="car-equivalent">0</div>
+                    <div class="result-label">Km sin Conducir (eq.)</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="generatePDF()">Descargar mi Informe en PDF</button>
+        </div>
+    </section>
+
+    <!-- Particles.js para el efecto de fondo -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="js/script.js"></script>
+    <script src="../js/guardar.js"></script>
+</body>
+
+</html>

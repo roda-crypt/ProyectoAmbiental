@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcula tu Huella de Carbono | Un Planeta Mejor</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Librerías para la generación del PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+</head>
+
+<body>
+
+    <header class="main-header">
+        <div class="container">
+            <a href="#" class="logo">
+                <img src="img/mascotautecverde.png" alt="" width="35" height="35">
+                Huella de Carbono
+            </a>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="../index.html">Inicio</a></li>
+                    <li><a href="#welcomeScreen">Calculadora</a></li>
+
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Pantalla de Bienvenida -->
+        <section class="welcome-screen" id="welcomeScreen">
+            <div class="container">
+                <h1>¿Cuál es tu huella en el planeta?</h1>
+                <p>Descubre el impacto de tus acciones diarias y aprende a reducirlo con simples cambios. El primer paso
+                    es medirlo.</p>
+                <form class="welcome-form" id="welcomeForm">
+                    <input type="text" id="userName" placeholder="Escribe tu nombre para comenzar" required>
+                    <br><br>
+                    <button type="submit" class="btn-start-journey">Comenzar mi evaluación</button>
+                </form>
+            </div>
+        </section>
+
+        <div class="container">
+            <div class="calculator-wrapper" id="calculatorWrapper">
+                <div class="greeting" id="greetingMessage"></div>
+
+                <!-- Progress Stepper -->
+                <div class="progress-stepper">
+                    <div class="step active" id="step-indicator-1">
+                        <div class="step-circle">1</div>
+                        <p>Transporte</p>
+                    </div>
+                    <div class="step" id="step-indicator-2">
+                        <div class="step-circle">2</div>
+                        <p>Hogar</p>
+                    </div>
+                    <div class="step" id="step-indicator-3">
+                        <div class="step-circle">3</div>
+                        <p>Alimentación</p>
+                    </div>
+                    <div class="step" id="step-indicator-4">
+                        <div class="step-circle">4</div>
+                        <p>Consumo</p>
+                    </div>
+                </div>
+
+                <!-- Form Panels -->
+                <form id="carbon-form">
+                    <!-- Panel 1: Transporte -->
+                    <div class="form-panel active" id="form-panel-1">
+                        <div class="form-panel-header">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M8.25 18.75a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM12.75 12.75a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM18.75 18.75a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 6.75h.007v.008H12V6.75zm5.25 0h.007v.008h-.007V6.75zM6.75 12h.007v.008H6.75V12zm5.25 0h.007v.008H12V12zm5.25 0h.007v.008h-.007V12zM6.75 18.75h.007v.008H6.75v-.008zm12.75 0h.007v.008h-.007v-.008z" />
+                            </svg>
+                            <h2>Transporte</h2>
+                        </div>
+                        <div class="question-card">
+                            <div class="form-group">
+                                <label for="car-km">¿Cuántos kilómetros conduces a la semana?</label>
+                                <input type="number" id="car-km" placeholder="Ej: 50" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>¿Qué tipo de vehículo usas principalmente?</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="car-type" value="gasolina"> Gasolina</label>
+                                    <label><input type="radio" name="car-type" value="diesel"> Diésel</label>
+                                    <label><input type="radio" name="car-type" value="hibrido">
+                                        Híbrido/Eléctrico</label>
+                                    <label><input type="radio" name="car-type" value="ninguno"> No conduzco</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="question-card">
+                            <div class="form-group">
+                                <label for="public-transport">¿Usas transporte público (km/semana)?</label>
+                                <input type="number" id="public-transport" placeholder="Ej: 20" min="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 2: Hogar -->
+                    <div class="form-panel" id="form-panel-2">
+                        <div class="form-panel-header">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                            <h2>Energía en el Hogar</h2>
+                        </div>
+                        <div class="question-card">
+                            <div class="form-group">
+                                <label for="electricity">Consumo de electricidad al mes (kWh)</label>
+                                <input type="number" id="electricity" placeholder="Revisa tu recibo, ej: 350" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="people-home">¿Cuántas personas viven en tu hogar?</label>
+                                <input type="number" id="people-home" placeholder="Ej: 3" min="1">
+                            </div>
+                        </div>
+                        <div class="question-card">
+                            <div class="form-group">
+                                <label>¿Tu hogar utiliza energía solar?</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="solar" value="no"> No</label>
+                                    <label><input type="radio" name="solar" value="si"> Sí</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 3: Alimentación -->
+                    <div class="form-panel" id="form-panel-3">
+                        <div class="form-panel-header">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            <h2>Alimentación</h2>
+                        </div>
+                        <div class="question-card">
+                            <div class="form-group">
+                                <label>¿Cómo describirías tu dieta?</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="diet" value="carnivoro"> Dieta a Base de
+                                        Carnes</label>
+                                    <label><input type="radio" name="diet" value="ocasional"> Carne ocasional</label>
+                                    <label><input type="radio" name="diet" value="vegetariano"> Vegetariana</label>
+                                    <label><input type="radio" name="diet" value="vegano"> Vegana</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="question-card">
+                            <div class="form-group">
+                                <label>¿Con qué frecuencia consumes productos locales?</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="local-food" value="siempre"> Siempre</label>
+                                    <label><input type="radio" name="local-food" value="a-veces"> A veces</label>
+                                    <label><input type="radio" name="local-food" value="nunca"> Casi nunca</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 4: Consumo -->
+                    <div class="form-panel" id="form-panel-4">
+                        <div class="form-panel-header">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                            </svg>
+                            <h2>Hábitos de Consumo</h2>
+                        </div>
+                        <div class="question-card">
+                            <div class="form-group">
+                                <label>¿Con qué frecuencia compras ropa nueva?</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="clothes" value="mensual"> Mensualmente</label>
+                                    <label><input type="radio" name="clothes" value="trimestral"> Cada 3 meses</label>
+                                    <label><input type="radio" name="clothes" value="anual"> 1-2 veces al año</label>
+                                    <label><input type="radio" name="clothes" value="casi-nunca"> Casi nunca</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="question-card">
+                            <div class="form-group">
+                                <label>¿Reciclas papel, plástico y vidrio?</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="recycle" value="siempre"> Siempre</label>
+                                    <label><input type="radio" name="recycle" value="a-veces"> A veces</label>
+                                    <label><input type="radio" name="recycle" value="nunca"> Nunca</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Navegación -->
+                    <div class="buttons-container">
+                        <button type="button" class="btn btn-prev" id="prevBtn" style="display:none;">Anterior</button>
+                        <button type="button" class="btn btn-next" id="nextBtn">Siguiente</button>
+                    </div>
+                </form>
+
+                <!-- Panel de Resultados -->
+                <div id="results-panel">
+                    <h2 class="result-headline">Tu Huella de Carbono Anual</h2>
+                    <p class="result-subheadline">Este es el impacto de tus actividades en un año.</p>
+                    <div class="result-display" id="total-co2">0.00</div>
+                    <p class="result-comparison">El promedio en El Salvador es de <strong>1.27 toneladas de CO₂</strong>
+                        por persona al año.</p>
+                    <div class="chart-container">
+                        <canvas id="resultsChart"></canvas>
+                    </div>
+                    <div class="tips-section">
+                        <h3>Consejos para Reducir tu Impacto</h3>
+                        <ul class="tips-list" id="tips-list">
+                            <!-- Los consejos se insertarán aquí con JavaScript -->
+                        </ul>
+                    </div>
+                    <button class="btn btn-download" id="downloadPdfBtn">Descargar mi Reporte en PDF</button>
+                    <button class="btn btn-next" id="resetBtn">Calcular de nuevo</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Contenedor oculto para generar el PDF -->
+    <div id="pdf-content">
+        <!-- El contenido se inyectará aquí dinámicamente -->
+    </div>
+
+    <footer class="main-footer">
+        <div class="container">
+            <p>&copy; 2025 Un Planeta Mejor. Todos los derechos reservados.</p>
+            <div class="social-links">
+                <a href="https://www.instagram.com/rdro.crypt?igsh=MW9qbTl1dnozOWIyNA=="><svg
+                        xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-instagram" viewBox="0 0 16 16">
+                        <path
+                            d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334" />
+                    </svg> rdro.crypt</a>
+
+                <a href="#"></a>
+                <a href="#"></a>
+            </div>
+        </div>
+    </footer>
+    <script src="js/script.js"></script>
+    <script src="../js/guardar.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Registros de Calculadoras</title>
+    <!-- Importamos una fuente moderna desde Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Estilos Generales --- */
+        body {
+            font-family: 'Roboto', sans-serif;
+            /* Usamos la fuente importada */
+            background-color: #f4f7f6;
+            /* Un gris muy claro para el fondo */
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            /* Color de texto suave en lugar de negro puro */
+        }
+
+        /* --- Contenedor Principal --- */
+        .container {
+            max-width: 900px;
+            /* Ancho máximo para la tabla en pantallas grandes */
+            margin: 0 auto;
+            /* Centra el contenedor en la página */
+            background-color: #ffffff;
+            /* Fondo blanco para el contenido */
+            padding: 30px;
+            border-radius: 10px;
+            /* Bordes redondeados */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            /* Sombra sutil para dar profundidad */
+        }
+
+        /* --- Título --- */
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            /* Un azul oscuro/grisáceo para el título */
+            margin-bottom: 25px;
+            font-weight: 700;
+            /* Peso de fuente más grueso */
+        }
+
+        /* --- Estilos de la Tabla --- */
+        table {
+            width: 100%;
+            /* La tabla ocupa el 100% de su contenedor */
+            border-collapse: collapse;
+            /* Une los bordes de las celdas para un look limpio */
+            margin-top: 20px;
+        }
+
+        /* --- Celdas de Cabecera y Datos --- */
+        th,
+        td {
+            padding: 12px 15px;
+            /* Espaciado interno para que el texto no esté pegado a los bordes */
+            text-align: left;
+            border-bottom: 1px solid #dddddd;
+            /* Una línea divisoria sutil entre filas */
+        }
+
+        /* --- Estilos específicos para la Cabecera (thead) --- */
+        thead th {
+            background-color: #3498db;
+            /* Un azul agradable para el fondo de la cabecera */
+            color: #ffffff;
+            /* Texto blanco para contraste */
+            font-weight: 700;
+            text-transform: uppercase;
+            /* Convierte el texto a mayúsculas */
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- Efecto "Zebra" para las filas (alternar colores) --- */
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+            /* Color gris muy claro para filas pares */
+        }
+
+        /* --- Efecto al pasar el ratón sobre una fila --- */
+        tbody tr:hover {
+            background-color: #e8f4f8;
+            /* Un azul muy claro al pasar el mouse */
+            cursor: pointer;
+            /* Cambia el cursor a una mano para indicar interactividad */
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Uso de Calculadoras Ambientales</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Calculadora</th>
+                    <th>Resultado</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+
+            <tbody id="tabla"></tbody>
+        </table>
+    </div>
+
+    <script>
+        fetch("http://localhost:3000/registros")
+            .then(res => res.json())
+            .then(datos => {
+
+                const tabla = document.getElementById("tabla");
+
+                // Limpiamos la tabla antes de agregar nuevos datos (buena práctica)
+                tabla.innerHTML = '';
+
+                datos.forEach(d => {
+                    // Usamos createElement en lugar de innerHTML para mejor rendimiento y seguridad
+                    const fila = document.createElement('tr');
+
+                    fila.innerHTML = `
+                    <td>${d.id}</td>
+                    <td>${d.nombre}</td>
+                    <td>${d.calculadora}</td>
+                    <td>${d.resultado}</td>
+                    <td>${new Date(d.fecha).toLocaleDateString('es-ES')}</td>
+                `;
+
+                    tabla.appendChild(fila);
+                });
+
+            })
+            .catch(error => console.error('Error al cargar los datos:', error));
+    </script>
+
+</body>
+
+</html>

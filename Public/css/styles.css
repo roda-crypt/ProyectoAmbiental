@@ -69,7 +69,7 @@ body {
 
 /* --- Menú de Móvil (Hamburguesa) --- */
 .menu-toggle {
-    display: none; 
+    display: none;
     flex-direction: column;
     background: none;
     border: none;
@@ -88,13 +88,13 @@ body {
 /* --- Estilos Responsive (Media Queries) --- */
 @media (max-width: 768px) {
     .menu-toggle {
-        display: flex; 
+        display: flex;
     }
 
     .main-nav {
         position: fixed;
-        left: -100%; 
-        top: 70px; 
+        left: -100%;
+        top: 70px;
         flex-direction: column;
         background-color: #ffffff;
         width: 100%;
@@ -102,7 +102,7 @@ body {
         transition: 0.3s;
         box-shadow: 0 10px 27px rgba(0, 0, 0, 0.05);
         padding: 2rem 0;
-        gap: 0; 
+        gap: 0;
     }
 
     .nav-links {
@@ -113,10 +113,10 @@ body {
     .nav-links li {
         margin: 1rem 0;
     }
-    
+
     .cta-button {
         margin-top: 1rem;
-        width: 80%; 
+        width: 80%;
     }
 
     .main-nav.is-active {
@@ -130,7 +130,7 @@ body {
     .menu-toggle.is-active .bar:nth-child(1) {
         transform: translateY(8px) rotate(45deg);
     }
-    
+
     .menu-toggle.is-active .bar:nth-child(3) {
         transform: translateY(-8px) rotate(-45deg);
     }
@@ -146,7 +146,6 @@ body {
 
 .footer-content {
     display: grid;
-    /* Crea columnas responsivas. Se ajustan automáticamente. Mínimo 250px de ancho. */
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 2.5rem;
     margin-bottom: 3rem;
@@ -195,7 +194,6 @@ body {
     padding-left: 5px;
 }
 
-/* Iconos de contacto y redes sociales */
 .footer-section .fas {
     margin-right: 10px;
     color: #3498db;
@@ -225,7 +223,6 @@ body {
     transform: translateY(-3px);
 }
 
-/* Barra inferior del footer */
 .footer-bottom {
     border-top: 1px solid #34495e;
     padding: 1.5rem 0;
@@ -243,7 +240,6 @@ body {
     color: #3498db;
 }
 
-/* --- Botón "Volver Arriba" --- */
 .back-to-top-btn {
     position: fixed;
     bottom: 30px;
@@ -263,7 +259,7 @@ body {
     visibility: hidden;
     transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
     z-index: 1000;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 }
 
 .back-to-top-btn.is-visible {
@@ -276,23 +272,13 @@ body {
     transform: translateY(-5px);
 }
 
-/* --- Estilos de la Sección de Bienvenida (Hero Section) --- */
 .hero-section {
-    /* Imagen de fondo */
     background-image: url('../img/IMG_4720.jpg');
-    
-    /* Para que la imagen cubra todo el espacio sin deformarse */
     background-size: cover;
     background-position: center;
-    background-attachment: fixed; /* Opcional: crea un efecto de paralaje */
-
-    /* Hace que la sección ocupe toda la altura de la ventana */
+    background-attachment: fixed;
     height: 100vh;
-    
-    /* Posición relativa para poder posicionar el overlay y el texto */
     position: relative;
-    
-    /* Centrado del contenido con Flexbox */
     display: flex;
     justify-content: center;
     align-items: center;
@@ -300,7 +286,7 @@ body {
     color: #ffffff;
 }
 
-/* Overlay verde semitransparente (el "sombreado") */
+
 .hero-section::before {
     content: '';
     position: absolute;
@@ -308,23 +294,22 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(34, 85, 34, 0.7); /* Verde con 70% de opacidad */
+    background-color: rgba(34, 85, 34, 0.7);
     z-index: 1;
 }
 
-/* Contenedor del texto para asegurar que está por encima del overlay */
 .hero-content {
     position: relative;
     z-index: 2;
     padding: 2rem;
-    max-width: 800px; /* Limita el ancho del texto para mejor legibilidad */
+    max-width: 800px;
 }
 
 .hero-content h1 {
-    font-size: 3.5rem; /* Tamaño de título grande y llamativo */
+    font-size: 3.5rem;
     font-weight: 700;
     margin-bottom: 1rem;
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6); /* Sombra al texto para resaltarlo */
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
 }
 
 .hero-content p {
@@ -333,7 +318,6 @@ body {
     text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.6);
 }
 
-/* --- Responsive para la sección Hero --- */
 @media (max-width: 768px) {
     .hero-content h1 {
         font-size: 2.5rem;
@@ -345,38 +329,34 @@ body {
 }
 
 /*cajas*/
-/* --- Contenedor Flexible para Alinear las Tarjetas --- */
+
 .container-card-wrapper {
-    display: flex; /* ¡La magia principal! Activa Flexbox */
-    flex-wrap: wrap; /* Permite que las tarjetas pasen a la siguiente línea en pantallas pequeñas */
-    justify-content: center; /* Centra las tarjetas horizontalmente */
-    gap: 2rem; /* Crea un espacio consistente de 2rem entre las tarjetas */
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2rem;
     padding: 4rem 1rem;
     background-color: #f4f4f4;
 }
 
-/* --- Estilos Mejorados de la Tarjeta (sin cambios, pero con una adición) --- */
 .card {
     background-color: #ffffff;
     border-radius: 12px;
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
     padding: 2.5rem 2rem;
     text-align: center;
-    
-    /* --- Mejoras de Responsividad para Flexbox --- */
-    flex: 1 1 300px; /* Permite que la tarjeta crezca, se encoja y tenga una base de 300px */
-    max-width: 380px; /* Sigue limitando el ancho máximo */
-    
+
+    flex: 1 1 300px;
+    max-width: 380px;
+
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* --- Efecto Hover (sin cambios) --- */
 .card:hover {
     transform: translateY(-10px);
     box-shadow: 0 15px 30px rgba(0, 0, 0, 0.18);
 }
 
-/* --- Icono, texto y botón (sin cambios) --- */
 .card-icon {
     font-size: 3rem;
     color: #27ae60;
@@ -409,8 +389,80 @@ body {
     box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3);
 }
 
-.btn:hover, .btn:focus {
+.btn:hover,
+.btn:focus {
     background-color: #229954;
     transform: translateY(-2px);
     box-shadow: 0 6px 12px rgba(39, 174, 96, 0.4);
+}
+
+/*Logos */
+
+.about-section {
+    padding: 100px 20px;
+    background: #f8fafc;
+}
+
+.about-header {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.about-header h2 {
+    font-size: 2.8rem;
+    color: #1f2937;
+    margin-bottom: 15px;
+}
+
+.about-header p {
+    max-width: 700px;
+    margin: auto;
+    color: #6b7280;
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+.about-logos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+.logo-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 40px;
+    min-height: 220px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    transition: .3s;
+}
+
+.logo-card:hover {
+    transform: translateY(-8px);
+}
+
+.logo-card img {
+    max-width: 100%;
+    max-height: 120px;
+    object-fit: contain;
+}
+
+.coming-soon {
+    text-align: center;
+    color: #94a3b8;
+}
+
+.coming-soon i {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+.coming-soon span {
+    display: block;
+    font-weight: 600;
 }

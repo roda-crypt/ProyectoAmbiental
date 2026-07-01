@@ -3,145 +3,878 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registros de Calculadoras</title>
-    <!-- Importamos una fuente moderna desde Google Fonts -->
+
+    <!-- LIBRERÍAS NATIVAS PARA PDF (Reemplazan a html2pdf) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <style>
-        /* --- Estilos Generales --- */
-        body {
-            font-family: 'Roboto', sans-serif;
-            /* Usamos la fuente importada */
-            background-color: #f4f7f6;
-            /* Un gris muy claro para el fondo */
+        * {
             margin: 0;
-            padding: 20px;
-            color: #333;
-            /* Color de texto suave en lugar de negro puro */
+            padding: 0;
+            box-sizing: border-box
         }
 
-        /* --- Contenedor Principal --- */
-        .container {
-            max-width: 900px;
-            /* Ancho máximo para la tabla en pantallas grandes */
+        :root {
+            --cream: #faf6f0;
+            --warm: #f0e8da;
+            --sand: #e5dbc8;
+            --earth: #c4a882;
+            --terracotta: #b86e4a;
+            --forest: #2d5a3d;
+            --forest-light: #3d7a52;
+            --forest-dark: #1a3d28;
+            --ink: #1a1612;
+            --ink2: #4a3f35;
+            --ink3: #8a7d6f;
+            --card: #ffffff;
+            --shadow-sm: 0 2px 8px rgba(26, 22, 18, .06);
+            --shadow-md: 0 8px 30px rgba(26, 22, 18, .08);
+            --shadow-lg: 0 20px 60px rgba(26, 22, 18, .12);
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--ink);
+            min-height: 100vh;
+            line-height: 1.6
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23c4a882' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
+        }
+
+        .page {
+            position: relative;
+            z-index: 1
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(250, 246, 240, .88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--sand);
+            transition: box-shadow .4s
+        }
+
+        .topbar.scrolled {
+            box-shadow: var(--shadow-sm)
+        }
+
+        .topbar-inner {
+            max-width: 1100px;
             margin: 0 auto;
-            /* Centra el contenedor en la página */
-            background-color: #ffffff;
-            /* Fondo blanco para el contenido */
-            padding: 30px;
-            border-radius: 10px;
-            /* Bordes redondeados */
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            /* Sombra sutil para dar profundidad */
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 62px
         }
 
-        /* --- Título --- */
-        h2 {
-            text-align: center;
-            color: #2c3e50;
-            /* Un azul oscuro/grisáceo para el título */
-            margin-bottom: 25px;
-            font-weight: 700;
-            /* Peso de fuente más grueso */
+        .topbar-logo {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.25rem;
+            color: var(--forest-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none
         }
 
-        /* --- Estilos de la Tabla --- */
+        .topbar-dot {
+            width: 28px;
+            height: 28px;
+            background: var(--forest);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: var(--cream)
+        }
+
+        .topbar-links {
+            display: flex;
+            gap: 4px;
+            list-style: none
+        }
+
+        .topbar-links a {
+            text-decoration: none;
+            color: var(--ink2);
+            font-weight: 500;
+            font-size: .88rem;
+            padding: 7px 16px;
+            border-radius: 100px;
+            transition: all .3s
+        }
+
+        .topbar-links a:hover {
+            color: var(--forest);
+            background: rgba(45, 90, 61, .08)
+        }
+
+        .page-header {
+            background: var(--forest-dark);
+            padding: 60px 24px 50px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .page-header::before {
+            content: "";
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: rgba(61, 122, 82, .12);
+            border-radius: 50%;
+            top: -200px;
+            right: -80px;
+            filter: blur(80px)
+        }
+
+        .page-header-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1
+        }
+
+        .page-header .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(250, 246, 240, .5);
+            text-decoration: none;
+            font-size: .85rem;
+            margin-bottom: 24px;
+            transition: color .3s
+        }
+
+        .page-header .back-link:hover {
+            color: var(--earth)
+        }
+
+        .page-header h1 {
+            font-size: 2.6rem;
+            color: var(--cream);
+            margin-bottom: 8px;
+            letter-spacing: -.01em
+        }
+
+        .page-header p {
+            color: rgba(250, 246, 240, .5);
+            font-size: 1rem;
+            max-width: 480px
+        }
+
+        .content {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px 80px
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .result-count {
+            font-size: .88rem;
+            color: var(--ink3);
+            font-weight: 500
+        }
+
+        .result-count strong {
+            color: var(--forest-dark);
+            font-weight: 700
+        }
+
+        .btn-pdf {
+            background: var(--forest-dark);
+            color: var(--cream);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all .3s;
+            box-shadow: var(--shadow-sm);
+            white-space: nowrap;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-pdf:hover {
+            background: var(--forest);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md)
+        }
+
+        .btn-pdf:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .filter-wrap {
+            position: relative
+        }
+
+        .filter-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background: var(--card);
+            border: 1px solid var(--sand);
+            border-radius: 12px;
+            padding: 10px 40px 10px 16px;
+            font-size: .88rem;
+            font-weight: 500;
+            color: var(--ink);
+            cursor: pointer;
+            transition: all .3s;
+            font-family: 'DM Sans', sans-serif;
+            box-shadow: var(--shadow-sm)
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--forest);
+            box-shadow: 0 0 0 3px rgba(45, 90, 61, .08)
+        }
+
+        .filter-arrow {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: var(--ink3);
+            font-size: 12px
+        }
+
+        .search-wrap {
+            position: relative
+        }
+
+        .search-input {
+            background: var(--card);
+            border: 1px solid var(--sand);
+            border-radius: 12px;
+            padding: 10px 16px 10px 40px;
+            font-size: .88rem;
+            color: var(--ink);
+            width: 220px;
+            transition: all .3s;
+            font-family: 'DM Sans', sans-serif;
+            box-shadow: var(--shadow-sm)
+        }
+
+        .search-input::placeholder {
+            color: var(--ink3)
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--forest);
+            box-shadow: 0 0 0 3px rgba(45, 90, 61, .08);
+            width: 280px
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--ink3);
+            font-size: 14px;
+            pointer-events: none
+        }
+
+        .table-wrap {
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            border: 1px solid var(--sand)
+        }
+
+        .table-scroll {
+            overflow-x: auto
+        }
+
         table {
             width: 100%;
-            /* La tabla ocupa el 100% de su contenedor */
-            border-collapse: collapse;
-            /* Une los bordes de las celdas para un look limpio */
-            margin-top: 20px;
+            border-collapse: collapse
         }
 
-        /* --- Celdas de Cabecera y Datos --- */
-        th,
-        td {
-            padding: 12px 15px;
-            /* Espaciado interno para que el texto no esté pegado a los bordes */
-            text-align: left;
-            border-bottom: 1px solid #dddddd;
-            /* Una línea divisoria sutil entre filas */
-        }
-
-        /* --- Estilos específicos para la Cabecera (thead) --- */
         thead th {
-            background-color: #3498db;
-            /* Un azul agradable para el fondo de la cabecera */
-            color: #ffffff;
-            /* Texto blanco para contraste */
-            font-weight: 700;
+            background: var(--forest-dark);
+            color: rgba(250, 246, 240, .8);
+            font-size: .75rem;
+            font-weight: 600;
             text-transform: uppercase;
-            /* Convierte el texto a mayúsculas */
-            font-size: 0.9em;
-            letter-spacing: 0.5px;
+            letter-spacing: .08em;
+            padding: 16px 20px;
+            text-align: left;
+            white-space: nowrap
         }
 
-        /* --- Efecto "Zebra" para las filas (alternar colores) --- */
-        tbody tr:nth-child(even) {
-            background-color: #f8f9fa;
-            /* Color gris muy claro para filas pares */
+        thead th:first-child {
+            padding-left: 24px
         }
 
-        /* --- Efecto al pasar el ratón sobre una fila --- */
+        thead th:last-child {
+            padding-right: 24px
+        }
+
+        tbody td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--sand);
+            font-size: .9rem;
+            vertical-align: middle
+        }
+
+        tbody td:first-child {
+            padding-left: 24px
+        }
+
+        tbody td:last-child {
+            padding-right: 24px
+        }
+
+        tbody tr {
+            transition: background .2s
+        }
+
         tbody tr:hover {
-            background-color: #e8f4f8;
-            /* Un azul muy claro al pasar el mouse */
-            cursor: pointer;
-            /* Cambia el cursor a una mano para indicar interactividad */
+            background: rgba(45, 90, 61, .03)
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none
+        }
+
+        .cell-id {
+            font-weight: 700;
+            color: var(--ink3);
+            font-size: .82rem;
+            font-variant-numeric: tabular-nums
+        }
+
+        .cell-name {
+            font-weight: 600;
+            color: var(--ink)
+        }
+
+        .calc-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 100px;
+            font-size: .78rem;
+            font-weight: 600;
+            white-space: nowrap
+        }
+
+        .badge-reciclaje {
+            background: #e8f5e9;
+            color: #2e7d32
+        }
+
+        .badge-huella-materials {
+            background: #e3f2fd;
+            color: #1565c0
+        }
+
+        .badge-huella-hidrica {
+            background: #e0f7fa;
+            color: #00838f
+        }
+
+        .badge-huella-carbono {
+            background: #fff3e0;
+            color: #e65100
+        }
+
+        .badge-default {
+            background: var(--warm);
+            color: var(--ink2)
+        }
+
+        .calc-badge i {
+            font-size: 10px
+        }
+
+        .cell-result {
+            font-weight: 700;
+            color: var(--forest-dark);
+            font-variant-numeric: tabular-nums
+        }
+
+        .cell-date {
+            color: var(--ink3);
+            font-size: .84rem;
+            white-space: nowrap
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 24px
+        }
+
+        .empty-icon {
+            width: 72px;
+            height: 72px;
+            background: var(--warm);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--earth);
+            margin: 0 auto 20px
+        }
+
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: var(--ink)
+        }
+
+        .empty-state p {
+            color: var(--ink3);
+            font-size: .92rem;
+            max-width: 360px;
+            margin: 0 auto
+        }
+
+        .stats-footer {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 28px
+        }
+
+        .stats-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--sand);
+            text-align: center;
+            transition: all .3s
+        }
+
+        .stats-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md)
+        }
+
+        .stats-card .stat-val {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            color: var(--forest-dark);
+            line-height: 1;
+            margin-bottom: 4px
+        }
+
+        .stats-card .stat-lbl {
+            font-size: .8rem;
+            color: var(--ink3);
+            font-weight: 500
+        }
+
+        @media(max-width:768px) {
+            .topbar-links {
+                display: none
+            }
+
+            .page-header {
+                padding: 40px 20px 36px
+            }
+
+            .page-header h1 {
+                font-size: 2rem
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch
+            }
+
+            .toolbar-left {
+                flex-direction: column;
+                align-items: stretch
+            }
+
+            .toolbar-right {
+                flex-direction: column;
+            }
+
+            .search-input {
+                width: 100%
+            }
+
+            .search-input:focus {
+                width: 100%
+            }
+
+            .filter-select {
+                width: 100%
+            }
+
+            .btn-pdf {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .content {
+                padding: 24px 16px 60px
+            }
+
+            thead th,
+            tbody td {
+                padding: 12px 14px;
+                font-size: .82rem
+            }
+
+            .stats-footer {
+                grid-template-columns: 1fr
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <div class="container">
-        <h2>Uso de Calculadoras Ambientales</h2>
+    <div class="page">
+        <header class="topbar" id="topbar">
+            <div class="topbar-inner">
+                <a href="../index.html" class="topbar-logo">
+                    <div class="topbar-dot"><i class="fa-solid fa-leaf"></i></div>
+                    Listado
+                </a>
+                <ul class="topbar-links">
+                    <li><a href="../index.html">Calculadoras</a></li>
+                </ul>
+            </div>
+        </header>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Calculadora</th>
-                    <th>Resultado</th>
-                    <th>Fecha</th>
-                </tr>
-            </thead>
+        <section class="page-header">
+            <div class="page-header-inner">
+                <a href="../index.html" class="back-link">
+                    <i class="fa-solid fa-arrow-left" style="font-size:12px"></i>
+                    Volver a calculadoras
+                </a>
+                <h1>Registros de Calculadoras</h1>
+                <p>Historial completo de todos los cálculos realizados por los usuarios.</p>
+            </div>
+        </section>
 
-            <tbody id="tabla"></tbody>
-        </table>
+        <div class="stats-footer" id="statsFooter">
+            <div class="stats-card">
+                <div class="stat-val" id="statTotal">0</div>
+                <div class="stat-lbl">Total de cálculos</div>
+            </div>
+            <div class="stats-card">
+                <div class="stat-val" id="statUsers">0</div>
+                <div class="stat-lbl">Usuarios únicos</div>
+            </div>
+            <div class="stats-card">
+                <div class="stat-val" id="statTypes">0</div>
+                <div class="stat-lbl">Tipos de calculadora</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <span class="result-count" id="resultCount"><strong>0</strong> registros encontrados</span>
+                    <div class="filter-wrap">
+                        <select class="filter-select" id="filterCalc">
+                            <option value="all">Todas las calculadoras</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down filter-arrow"></i>
+                    </div>
+                </div>
+
+                <div class="toolbar-right">
+                    <div class="search-wrap">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" class="search-input" id="searchInput" placeholder="Buscar por nombre...">
+                    </div>
+                    <button class="btn-pdf" id="btnDescargarPDF" onclick="descargarPDF()">
+                        <i class="fa-solid fa-file-pdf"></i> Descargar PDF
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrap" id="tablaWrap">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Calculadora</th>
+                                <th>Resultado</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla"></tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" id="emptyState" style="display:none">
+                    <div class="empty-icon"><i class="fa-solid fa-inbox"></i></div>
+                    <h3>Sin resultados</h3>
+                    <p>No se encontraron registros con los filtros aplicados.</p>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
+        let allData = [];
+        let currentFilteredData = []; // NUEVO: Guarda lo que se está viendo actualmente
+
+        window.addEventListener('scroll', () => {
+            document.getElementById('topbar').classList.toggle('scrolled', window.scrollY > 20);
+        });
+
+        function getBadgeClass(calc) {
+            const c = calc.toLowerCase();
+            if (c.includes('reciclaje')) return 'badge-reciclaje';
+            if (c.includes('materiales')) return 'badge-huella-materials';
+            if (c.includes('hídrica') || c.includes('hidrica') || c.includes('agua')) return 'badge-huella-hidrica';
+            if (c.includes('carbono') || c.includes('co2') || c.includes('co₂')) return 'badge-huella-carbono';
+            return 'badge-default';
+        }
+
+        function getBadgeIcon(calc) {
+            const c = calc.toLowerCase();
+            if (c.includes('reciclaje')) return 'fa-recycle';
+            if (c.includes('materiales')) return 'fa-cubes-stacked';
+            if (c.includes('hídrica') || c.includes('hidrica') || c.includes('agua')) return 'fa-droplet';
+            if (c.includes('carbono') || c.includes('co2') || c.includes('co₂')) return 'fa-cloud';
+            return 'fa-calculator';
+        }
+
+        function renderTable(data) {
+            const tabla = document.getElementById('tabla');
+            const empty = document.getElementById('emptyState');
+            const count = document.getElementById('resultCount');
+
+            tabla.innerHTML = '';
+            count.innerHTML = `<strong>${data.length}</strong> registros encontrados`;
+
+            if (data.length === 0) {
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+
+            data.forEach(d => {
+                const fila = document.createElement('tr');
+                const badgeClass = getBadgeClass(d.calculadora);
+                const badgeIcon = getBadgeIcon(d.calculadora);
+
+                fila.innerHTML = `
+                <td><span class="cell-id">#${d.id}</span></td>
+                <td><span class="cell-name">${d.nombre}</span></td>
+                <td><span class="calc-badge ${badgeClass}"><i class="fa-solid ${badgeIcon}"></i>${d.calculadora}</span></td>
+                <td><span class="cell-result">${d.resultado}</span></td>
+                <td><span class="cell-date">${new Date(d.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}</span></td>
+            `;
+                tabla.appendChild(fila);
+            });
+        }
+
+        function populateFilter(data) {
+            const select = document.getElementById('filterCalc');
+            const types = [...new Set(data.map(d => d.calculadora))].sort();
+
+            types.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                select.appendChild(opt);
+            });
+        }
+
+        function renderStats(data) {
+            document.getElementById('statTotal').textContent = data.length;
+            const users = new Set(data.map(d => d.nombre));
+            document.getElementById('statUsers').textContent = users.size;
+            const types = new Set(data.map(d => d.calculadora));
+            document.getElementById('statTypes').textContent = types.size;
+        }
+
+        function applyFilters() {
+            const type = document.getElementById('filterCalc').value;
+            const search = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            let filtered = allData;
+
+            if (type !== 'all') {
+                filtered = filtered.filter(d => d.calculadora === type);
+            }
+
+            if (search) {
+                filtered = filtered.filter(d => d.nombre.toLowerCase().includes(search));
+            }
+
+            currentFilteredData = filtered; // NUEVO: Actualizamos la variable global
+            renderTable(filtered);
+        }
+
+        /* NUEVA FUNCIÓN: Descargar PDF nativo con AutoTable */
+        function descargarPDF() {
+            if (currentFilteredData.length === 0) {
+                alert('No hay datos en la tabla para descargar.');
+                return;
+            }
+
+            const btn = document.getElementById('btnDescargarPDF');
+            const textoOriginal = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generando...';
+            btn.disabled = true;
+
+            // Usamos setTimeout para darle tiempo al navegador de actualizar el botón antes de calcular el PDF
+            setTimeout(() => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+                // Preparamos los datos para jsPDF-AutoTable
+                const tableData = currentFilteredData.map(d => [
+                    `#${d.id}`,
+                    d.nombre,
+                    d.calculadora,
+                    d.resultado,
+                    new Date(d.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+                ]);
+
+                // Título del PDF
+                doc.setFontSize(18);
+                doc.setTextColor(26, 61, 40); // --forest-dark
+                doc.text("Registros de Calculadoras", 14, 20);
+
+                // Configuración de la tabla nativa
+                doc.autoTable({
+                    head: [['ID', 'Nombre', 'Calculadora', 'Resultado', 'Fecha']],
+                    body: tableData,
+                    startY: 28, // Empezar debajo del título
+                    theme: 'grid',
+                    headStyles: {
+                        fillColor: [26, 61, 40],   // Color verde oscuro de tu diseño
+                        textColor: [250, 246, 240], // Letra crema
+                        fontStyle: 'bold',
+                        fontSize: 9
+                    },
+                    bodyStyles: {
+                        fontSize: 8.5,
+                        textColor: [26, 22, 18], // --ink
+                    },
+                    alternateRowStyles: {
+                        fillColor: [250, 246, 240], // Filas pares en color crema suave
+                    },
+                    styles: {
+                        cellPadding: 4,
+                        lineColor: [229, 219, 200], // Bordes color --sand
+                        lineWidth: 0.2,
+                        font: 'helvetica'
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 20, halign: 'center' }, // ID
+                        1: { cellWidth: 45 },                   // Nombre
+                        2: { cellWidth: 70 },                   // Calculadora
+                        3: { cellWidth: 'auto' },               // Resultado
+                        4: { cellWidth: 35, halign: 'center' }  // Fecha
+                    }
+                });
+
+                // Agregar numeración de páginas al pie
+                const pageCount = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= pageCount; i++) {
+                    doc.setPage(i);
+                    doc.setFontSize(8);
+                    doc.setTextColor(138, 125, 111); // --ink3
+                    doc.text(`Página ${i} de ${pageCount}`, doc.internal.pageSize.getWidth() / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' });
+                }
+
+                doc.save('Registros_Calculadoras.pdf');
+
+                // Restaurar botón
+                btn.innerHTML = textoOriginal;
+                btn.disabled = false;
+            }, 100);
+        }
+
+        /* Fetch */
         fetch("http://localhost:3000/registros")
             .then(res => res.json())
             .then(datos => {
+                allData = datos;
+                currentFilteredData = datos; // Inicializamos con todos los datos
 
-                const tabla = document.getElementById("tabla");
+                populateFilter(datos);
+                renderTable(datos);
+                renderStats(datos);
 
-                // Limpiamos la tabla antes de agregar nuevos datos (buena práctica)
-                tabla.innerHTML = '';
-
-                datos.forEach(d => {
-                    // Usamos createElement en lugar de innerHTML para mejor rendimiento y seguridad
-                    const fila = document.createElement('tr');
-
-                    fila.innerHTML = `
-                    <td>${d.id}</td>
-                    <td>${d.nombre}</td>
-                    <td>${d.calculadora}</td>
-                    <td>${d.resultado}</td>
-                    <td>${new Date(d.fecha).toLocaleDateString('es-ES')}</td>
-                `;
-
-                    tabla.appendChild(fila);
-                });
-
+                document.getElementById('filterCalc').addEventListener('change', applyFilters);
+                document.getElementById('searchInput').addEventListener('input', applyFilters);
             })
-            .catch(error => console.error('Error al cargar los datos:', error));
+            .catch(error => {
+                console.error('Error al cargar los datos:', error);
+                document.getElementById('emptyState').style.display = 'block';
+                document.getElementById('emptyState').querySelector('h3').textContent = 'Error de conexión';
+                document.getElementById('emptyState').querySelector('p').textContent = 'No se pudieron cargar los registros. Verifica la conexión con el servidor.';
+            });
     </script>
 
 </body>

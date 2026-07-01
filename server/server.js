@@ -6,34 +6,71 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static("public"));
+const path = require("path");
+app.use(express.static(path.join(__dirname, "../public")));
 
 /* GUARDAR REGISTRO */
 app.post("/guardar", (req, res) => {
 
-    const { nombre, calculadora } = req.body;
+    const { nombre, calculadora, resultado } = req.body;
+
+    console.log("Datos recibidos:", {
+        nombre,
+        calculadora,
+        resultado
+    });
 
     const sql = `
-        INSERT INTO registros (nombre, calculadora)
-        VALUES (?, ?)
+        INSERT INTO registros (nombre, calculadora, resultado)
+        VALUES (?, ?, ?)
     `;
 
-    db.query(sql, [nombre, calculadora], (err) => {
-        if (err) throw err;
-        res.send("Datos guardados");
-    });
+    db.query(
+        sql,
+        [nombre, calculadora, resultado],
+        (err, result) => {
+
+            if (err) {
+                console.error("Error al guardar:", err);
+                return res.status(500).json({
+                    success: false,
+                    mensaje: "Error al guardar en la base de datos"
+                });
+            }
+
+            res.json({
+                success: true,
+                mensaje: "Datos guardados correctamente",
+                id: result.insertId
+            });
+        }
+    );
 });
 
 /* OBTENER REGISTROS */
 app.get("/registros", (req, res) => {
 
-    db.query("SELECT * FROM registros", (err, result) => {
-        if (err) throw err;
+    const sql = `
+        SELECT *
+        FROM registros
+        ORDER BY id DESC
+    `;
+
+    db.query(sql, (err, result) => {
+
+        if (err) {
+            console.error("Error al obtener registros:", err);
+            return res.status(500).json({
+                success: false,
+                mensaje: "Error al obtener registros"
+            });
+        }
+
         res.json(result);
     });
-
 });
 
 app.listen(3000, () => {
-    console.log("Servidor en http://localhost:3000");
+    console.log(" Servidor ejecutándose en:");
+    console.log("http://localhost:3000");
 });

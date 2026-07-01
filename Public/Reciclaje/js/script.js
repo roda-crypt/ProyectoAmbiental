@@ -95,7 +95,7 @@ document.querySelector('.menu-toggle').addEventListener('click', function() {
             // ===============================
             guardarUso(
                 userName,
-                "Impacto Ecológico",
+                "Calculadora de Reciclaje",
                 co2Saved.toFixed(2)
             );
         }

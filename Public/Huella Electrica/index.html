@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Huella Energética</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+
+</head>
+
+<body>
+
+    <div class="topbar" id="topbar">
+        <div class="topbar-inner">
+            <a href="../index.html" class="topbar-logo">
+                <i class="fa-solid fa-leaf"></i>
+                <span>Huella Eléctrica</span>
+            </a>
+            <ul class="topbar-nav">
+                <li><a href="../index.html">Inicio</a></li>
+                <li><a href="#como-funciona">Cómo funciona</a></li>
+                <li><a href="#calculadora">Calculadora</a></li>
+            </ul>
+        </div>
+        </header>
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-inner">
+                <div class="hero-text">
+                    <h1>Huella Energética de El Salvador</h1>
+                    <p>Mide el impacto de tu consumo eléctrico en CO₂ y descubre cómo reducirlo con datos reales del
+                        país.</p>
+                    <a href="#calculadora" class="hero-btn">
+                        <i class="fa-solid fa-calculator"></i>
+                        Comenzar calculadora
+                    </a>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-img-wrap">
+                        <img src="https://www.bbva.com/wp-content/uploads/2020/08/BBVA-EnergiaSolar.jpg"
+                            alt="Energía solar El Salvador">
+                    </div>
+                    <div class="hero-float hf-1">
+                        <i class="fa-solid fa-bolt"></i>
+                        0.47 kg CO₂/kWh
+                    </div>
+                    <div class="hero-float hf-2">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        220 kWh promedio
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRUST BAR -->
+        <div class="trust-bar">
+            <div class="trust-inner">
+                <div class="trust-item"><i class="fa-solid fa-shield-halved"></i> Datos oficiales CEL 2024</div>
+                <div class="trust-item"><i class="fa-solid fa-flag"></i> Adaptado a El Salvador</div>
+                <div class="trust-item"><i class="fa-solid fa-lock"></i> Sin registro necesario</div>
+            </div>
+        </div>
+
+        <!-- CÓMO FUNCIONA -->
+        <section class="sec" id="como-funciona">
+            <div class="sec-head reveal">
+                <h2>¿Cómo funciona?</h2>
+                <p>Ingresa tus datos de consumo y obtén un desglose detallado de tu huella de carbono energética.</p>
+            </div>
+            <div class="how-grid">
+                <div class="how-card reveal">
+                    <div class="how-step">1</div>
+                    <div class="how-icon"><i class="fa-solid fa-keyboard"></i></div>
+                    <h4>Ingresa datos</h4>
+                    <p>Tu consumo, hábitos y tipo de energía que usas en casa.</p>
+                </div>
+                <div class="how-card reveal">
+                    <div class="how-step">2</div>
+                    <div class="how-icon"><i class="fa-solid fa-calculator"></i></div>
+                    <h4>Calculamos</h4>
+                    <p>Desglosamos por categoría y aplicamos el factor de emisión de El Salvador.</p>
+                </div>
+                <div class="how-card reveal">
+                    <div class="how-step">3</div>
+                    <div class="how-icon"><i class="fa-solid fa-chart-column"></i></div>
+                    <h4>Visualizas</h4>
+                    <p>Gráficas claras para entender de dónde viene tu impacto.</p>
+                </div>
+                <div class="how-card reveal">
+                    <div class="how-step">4</div>
+                    <div class="how-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                    <h4>Mejoras</h4>
+                    <p>Tips específicos para reducir tu huella en El Salvador.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CALCULADORA -->
+        <section class="sec" id="calculadora">
+            <div class="calc-wrap">
+                <div class="calc-card reveal">
+                    <h2>Tu huella energética</h2>
+                    <p class="calc-subtitle">Todos los campos ya tienen valores por defecto. Cámbialos según tu caso.
+                    </p>
+
+                    <form onsubmit="event.preventDefault(); calcular();">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-user"></i> Nombre</label>
+                                <input type="text" id="nombre" required placeholder="Tu nombre">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-map-marker-alt"></i> Departamento</label>
+                                <select id="depto">
+                                    <option value="0.47">San Salvador</option>
+                                    <option value="0.47">Santa Ana</option>
+                                    <option value="0.47">San Miguel</option>
+                                    <option value="0.50">La Libertad</option>
+                                    <option value="0.52">Sonsonate</option>
+                                    <option value="0.55">Zona rural / Otro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-bolt"></i> Consumo mensual (kWh)</label>
+                                <input type="number" id="kwh" value="220" min="0" placeholder="Ej: 220">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-snowflake"></i> Horas de A/C al día</label>
+                                <input type="number" id="ac" value="5" min="0" placeholder="Ej: 5">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-tv"></i> Pantallas encendidas al día</label>
+                                <input type="number" id="pantallas" value="3" min="0" placeholder="Ej: 3">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-blender"></i> Electrodomésticos grandes</label>
+                                <select id="electrodomesticos">
+                                    <option value="0">Ninguno</option>
+                                    <option value="1">1 (refri o lavadora)</option>
+                                    <option value="2" selected>2 (refri + lavadora)</option>
+                                    <option value="3">3 o más</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-lightbulb"></i> Tipo de iluminación</label>
+                                <select id="iluminacion">
+                                    <option value="0">100% LED</option>
+                                    <option value="0.5" selected>Mixto (LED + fluorescente)</option>
+                                    <option value="1">100% incandescente</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-solar-panel"></i> ¿Paneles solares?</label>
+                                <select id="paneles">
+                                    <option value="0">No</option>
+                                    <option value="0.15">Sí, ~15% del consumo</option>
+                                    <li>No</option>
+                                        <option value="0.30">Sí, ~30% del consumo</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-hint">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span><strong>Dato:</strong> El consumo promedio en El Salvador es 220 kWh/mes. La tarifa
+                                residencial CEL es de $0.115/kWh. El 53% de la energía es térmica (diésel/gas), el 27%
+                                es renovable (geotermia, hidro, solar).</span>
+                        </div>
+
+                        <button type="submit" class="calc-submit">
+                            <i class="fa-solid fa-bolt"></i>
+                            Calcular Huella Energética
+                        </button>
+                    </form>
+
+                    <!-- RESULTADOS -->
+                    <div class="results" id="resultados">
+                        <div class="res-top">
+                            <h3>Huella energética de <span id="resNombre"></span></h3>
+                        </div>
+                        <div class="res-big">
+                            <div class="res-number" id="totalCO2">0</div>
+                            <div class="res-unit">kg de CO₂ al mes</div>
+                        </div>
+                        <div class="res-level">
+                            <div class="level-badge" id="levelBadge">
+                                <i class="fa-solid fa-circle" style="font-size:6px"></i>
+                                <span id="levelText">—</span>
+                            </div>
+                        </div>
+
+                        <!-- Barras -->
+                        <div class="bars">
+                            <div class="bar-row">
+                                <div class="bar-label">Total</div>
+                                <div class="bar-track">
+                                    <div class="bar-fill bf-1" id="bar1"><span class="bar-val" id="bv1"></span></div>
+                                </div>
+                                <div class="bar-ico"><i class="fa-solid fa-bolt"></i></div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">A/C</div>
+                                <div class="bar-track">
+                                    <div class="bar-fill bf-2" id="bar2"><span class="bar-val" id="bv2"></span></div>
+                                </div>
+                                <div class="bar-ico"><i class="fa-solid fa-snowflake"></i></div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">Pantallas</div>
+                                <div class="bar-track">
+                                    <div class="bar-fill bf-3" id="bar3"><span class="bar-val" id="bv3"></span></div>
+                                </div>
+                                <div class="bar-ico"><i class="fa-solid fa-tv"></i></div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">Electrodom.</div>
+                                <div class="bar-track">
+                                    <div class="bar-fill bf-4" id="bar4"><span class="bar-val" id="bv4"></span></div>
+                                </div>
+                                <div class="bar-ico"><i class="fa-solid fa-blender"></i></div>
+                            </div>
+                            <div class="bar-row">
+                                <div class="bar-label">Luces</div>
+                                <div class="bar-track">
+                                    <div class="bar-fill bf-5" id="bar5"><span class="bar-val" id="bv5"></span></div>
+                                </div>
+                                <div class="bar-ico"><i class="fa-solid fa-lightbulb"></i></div>
+                            </div>
+                        </div>
+
+                        <!-- Chart -->
+                        <div class="chart-box">
+                            <canvas id="energyChart"></canvas>
+                        </div>
+
+                        <!-- Comparación -->
+                        <div class="comparison">
+                            <div class="comp-head">
+                                <h4><i class="fa-solid fa-scale-balanced"></i> Tu consumo vs. promedio nacional</h4>
+                                <span class="comp-avg">Promedio SV: 220 kWh</span>
+                            </div>
+                            <div class="comp-track">
+                                <div class="comp-fill" id="compFill"></div>
+                            </div>
+                            <div class="comp-labels">
+                                <span>0 kWh</span>
+                                <span>440+ kWh</span>
+                            </div>
+                            <div class="comp-msg" id="compMsg"></div>
+                        </div>
+
+                        <!-- Tips -->
+                        <div class="tips">
+                            <div class="tip">
+                                <div class="tip-ico"><i class="fa-solid fa-snowflake"></i></div>
+                                <div>
+                                    <h5>A/C a 24°C en vez de 20°C</h5>
+                                    <p>Cada grado adicional consume ~8% más. En el clima tropical de El Salvador, 24°C
+                                        es suficiente.</p>
+                                </div>
+                            </div>
+                            <div class="tip">
+                                <div class="tip-ico"><i class="fa-solid fa-plug-circle-xmark"></i></div>
+                                <div>
+                                    <h5>Desconecta lo que no uses</h5>
+                                    <p>Los aparatos en standby pueden sumar hasta el 10% de tu factura eléctrica
+                                        mensual.</p>
+                                </div>
+                            </div>
+                            <div class="tip">
+                                <div class="tip-ico"><i class="fa-solid fa-lightbulb"></i></div>
+                                <div>
+                                    <h5>Pasa a LED si aún no lo haces</h5>
+                                    <p>En El Salvador muchas casas siguen usando fluorescentes. El LED ahorra hasta 75%
+                                        de energía en iluminación.</p>
+                                </div>
+                            </div>
+                            <div class="tip">
+                                <div class="tip-ico"><i class="fa-solid fa-solar-panel"></i></div>
+                                <div>
+                                    <h5>El Salvador tiene potencial solar</h5>
+                                    <p>Con más de 300 días de sol al año, la energía solar es una inversión que se paga
+                                        sola en 3-4 años.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="res-btns">
+                            <button class="btn-pdf" onclick="generarPDF()">
+                                <i class="fa-solid fa-file-pdf"></i>
+                                Descargar PDF
+                            </button>
+                            <button class="btn-reset"
+                                onclick="document.getElementById('resultados').classList.remove('show');document.getElementById('calculadora').scrollIntoView({behavior:'smooth'})">
+                                <i class="fa-solid fa-arrow-rotate-left"></i>
+                                Calcular de nuevo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+<script src="js/script.js"></script>
+<script src="../js/guardar.js"></script>
+
+</body>
+</html>

@@ -1,9 +1,4 @@
-// ===============================
-// guardar.js
-// Guarda el uso de la calculadora en MySQL
-// ===============================
 
-// Verificar que el archivo cargó
 console.log("guardar.js cargado correctamente ");
 
 
@@ -22,7 +17,10 @@ function guardarUso(nombreUsuario, calculadora, resultado) {
         resultado: resultado
     };
 
-    console.log("Enviando datos:", datos);
+    console.log("Nombre:", nombreUsuario);
+    console.log("Calculadora:", calculadora);
+    console.log("Resultado:", resultado);
+    console.log("Datos completos:", datos);
 
     fetch("http://localhost:3000/guardar", {
         method: "POST",

@@ -4,13 +4,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Huella de Materiales</title>
+    <title>Huella Ecológica</title>
     <link rel="stylesheet" href="css/styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
 </head>
 
 <body>
@@ -30,12 +29,12 @@
             <div class="nav-container">
                 <div class="logo">
                     <div class="logo-icon">
-                        <i class="fa-solid fa-cubes-stacked"></i>
+                        <i class="fa-solid fa-leaf"></i>
                     </div>
-                    Calculador de Huella de Materiales
+                    Calculador de Huella Ecológica
                 </div>
                 <ul class="nav-links">
-                    <li><a href="../index.html">Inicio</a></li>
+                    <li><a href="../index.html">Volver</a></li>
                     <li><a href="#info">Información</a></li>
                     <li><a href="#calculadora">Calculadora</a></li>
                 </ul>
@@ -53,13 +52,13 @@
 
                     <h1>
                         Calcula tu<br>
-                        <span>Huella de Materiales</span>
+                        <span>Huella Ecológica</span>
                     </h1>
 
                     <p>
-                        Descubre cuánto impacta tu estilo de vida en el consumo global
-                        de materiales, recursos y producción industrial. Análisis preciso,
-                        visual y accionable.
+                        Descubre cuántos hectares globales necesitas para mantener
+                        tu estilo de vida. Compara tu demanda de recursos naturales
+                        con la biocapacidad de la Tierra.
                     </p>
 
                     <div class="hero-buttons">
@@ -77,13 +76,13 @@
 
                 <div class="hero-image">
                     <div class="hero-card">
-                        <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=1200&auto=format&fit=crop"
-                            alt="Industria moderna">
+                        <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=1200&auto=format&fit=crop"
+                            alt="Bosque verde">
                     </div>
 
                     <div class="hero-float hero-float-1">
                         <div class="dot dot-green"></div>
-                        12.4 Ton promedio global
+                        1.6 ghá biocapacidad por persona
                     </div>
 
                     <div class="hero-float hero-float-2">
@@ -97,55 +96,56 @@
 
         <div class="stats-bar reveal">
             <div class="stat-item">
-                <div class="stat-number">100B+</div>
-                <div class="stat-label">Toneladas de materiales al año</div>
+                <div class="stat-number">1.6 ghá</div>
+                <div class="stat-label">Biocapacidad de la Tierra por persona</div>
             </div>
             <div class="stat-item">
-                <div class="stat-number">2.5x</div>
-                <div class="stat-label">Crecimiento en 50 años</div>
+                <div class="stat-number">2.7 ghá</div>
+                <div class="stat-label">Promedio global de huella ecológica</div>
             </div>
             <div class="stat-item">
-                <div class="stat-number">70%</div>
-                <div class="stat-label">No se reciclan</div>
+                <div class="stat-number">1.7</div>
+                <div class="stat-label">Planetas que necesitaríamos</div>
             </div>
             <div class="stat-item">
-                <div class="stat-number">9%</div>
-                <div class="stat-label">Economía circular real</div>
+                <div class="stat-number">140%</div>
+                <div class="stat-label">Sobrecarga planetaria actual</div>
             </div>
         </div>
 
         <section class="info-section" id="info">
             <div class="section-header reveal">
                 <div class="section-tag">Entender el problema</div>
-                <h2>¿Qué es la Huella de Materiales?</h2>
+                <h2>¿Qué es la huella ecológica?</h2>
                 <p>
-                    Mide la cantidad total de recursos naturales necesarios
-                    para sostener tus actividades diarias.
+                    Mide la superficie de tierra y agua productiva necesaria
+                    para producir los recursos que consumes y absorber los
+                    residuos que generas.
                 </p>
             </div>
 
             <div class="info-grid">
                 <div class="info-card reveal">
                     <div class="info-icon">
-                        <i class="fa-solid fa-industry"></i>
+                        <i class="fa-solid fa-bolt"></i>
                     </div>
-                    <h3>Producción Industrial</h3>
+                    <h3>Energía</h3>
                     <p>
-                        Cada producto requiere extracción de minerales, energía,
-                        fabricación y transporte. La cadena completa genera un
-                        impacto ambiental acumulativo.
+                        La electricidad y los combustibles que usas demandan
+                        terrenos para extracción, infraestructura y absorción
+                        de emisiones. Cada kWh tiene su costo en superficie productiva.
                     </p>
                 </div>
 
                 <div class="info-card reveal">
                     <div class="info-icon">
-                        <i class="fa-solid fa-shirt"></i>
+                        <i class="fa-solid fa-utensils"></i>
                     </div>
-                    <h3>Consumo Personal</h3>
+                    <h3>Alimentación</h3>
                     <p>
-                        Tu ropa, electrónica y muebles no aparecen por arte de
-                        magia. Cada prenda representa miles de litros de agua
-                        y kilos de materia prima.
+                        Tu dieta es el mayor componente de tu huella. La carne
+                        roja requiere hasta 15 veces más tierra que los vegetales.
+                        Comer local también reduce el impacto.
                     </p>
                 </div>
 
@@ -153,11 +153,11 @@
                     <div class="info-icon">
                         <i class="fa-solid fa-earth-americas"></i>
                     </div>
-                    <h3>Impacto Global</h3>
+                    <h3>Biocapacidad</h3>
                     <p>
-                        Reducir tu huella ayuda a disminuir emisiones, explotación
-                        de recursos y la degradación acelerada de ecosistemas
-                        en todo el planeta.
+                        La Tierra puede regenerar 1.6 ghá por persona al año.
+                        Si tu huella supera este valor, estás consumiendo más
+                        de lo que el planeta puede reponer.
                     </p>
                 </div>
             </div>
@@ -175,7 +175,7 @@
                     <div class="form-grid">
                         <div class="form-group">
                             <label><i class="fa-solid fa-user"></i> Nombre</label>
-                            <input type="text" id="nombre" required placeholder="Tu nombre">
+                            <input type="text" id="nombre" required placeholder="Nombre completo">
                         </div>
 
                         <div class="form-group">
@@ -184,38 +184,69 @@
                         </div>
 
                         <div class="form-group">
-                            <label><i class="fa-solid fa-car"></i> ¿Tienes coche?</label>
-                            <select id="coche">
-                                <option value="0">No</option>
-                                <option value="1">Sí</option>
+                            <label><i class="fa-solid fa-people-group"></i> Personas en el hogar</label>
+                            <input type="number" id="personas" value="3" min="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-bolt"></i> kWh de electricidad al mes</label>
+                            <input type="number" id="kwh" value="200" min="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-solar-panel"></i> Tipo de energía</label>
+                            <select id="tipoEnergia">
+                                <option value="1">Convencional</option>
+                                <option value="0.7">Mixta</option>
+                                <option value="0.35">Renovable</option>
                             </select>
                         </div>
 
                         <div class="form-group">
+                            <label><i class="fa-solid fa-car"></i> Km en coche por semana</label>
+                            <input type="number" id="kmCoche" value="50" min="0">
+                        </div>
+
+                        <div class="form-group">
                             <label><i class="fa-solid fa-plane"></i> Vuelos al año</label>
-                            <input type="number" id="vuelos" value="2" min="0">
+                            <input type="number" id="vuelos" value="1" min="0">
                         </div>
 
                         <div class="form-group">
-                            <label><i class="fa-solid fa-laptop"></i> Electrónicos nuevos al año</label>
-                            <input type="number" id="electronica" value="1" min="0">
+                            <label><i class="fa-solid fa-drumstick-bite"></i> Tipo de dieta</label>
+                            <select id="dieta">
+                                <option value="0.4">Vegana</option>
+                                <option value="0.55">Vegetariana</option>
+                                <option value="0.85" selected>Omnívora</option>
+                                <option value="1.1">Carnívora</option>
+                            </select>
                         </div>
 
                         <div class="form-group">
-                            <label><i class="fa-solid fa-shirt"></i> Ropa nueva al mes</label>
-                            <input type="number" id="ropa" value="3" min="0">
+                            <label><i class="fa-solid fa-seedling"></i> % comida local y de temporada</label>
+                            <input type="number" id="comidaLocal" value="50" min="0" max="100">
                         </div>
 
                         <div class="form-group">
-                            <label><i class="fa-solid fa-couch"></i> Muebles nuevos al año</label>
-                            <input type="number" id="muebles" value="0" min="0">
+                            <label><i class="fa-solid fa-trash-can"></i> Bolsas de basura por semana</label>
+                            <input type="number" id="basura" value="3" min="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-recycle"></i> Nivel de reciclaje</label>
+                            <select id="reciclaje">
+                                <option value="0">Ninguno</option>
+                                <option value="0.3">Bajo</option>
+                                <option value="0.55" selected>Medio</option>
+                                <option value="0.8">Alto</option>
+                            </select>
                         </div>
                     </div>
 
                     <button class="btn btn-primary" type="submit"
                         style="width:100%; margin-top:32px; justify-content:center; padding:16px;">
                         <i class="fa-solid fa-bolt"></i>
-                        Calcular Huella de Materiales
+                        Calcular Huella Ecológica
                     </button>
                 </form>
 
@@ -223,12 +254,24 @@
                     <div class="result-divider"></div>
 
                     <div class="result-header">
-                        <h3>Huella anual estimada de <span id="resultNombre"></span></h3>
+                        <h3>Huella ecológica de <span id="resultNombre"></span></h3>
                     </div>
 
                     <div class="result-main">
                         <div class="result-number" id="total">0</div>
-                        <div class="result-unit">toneladas de materiales por año</div>
+                        <div class="result-unit">hectáreas globales (ghá) por año</div>
+                    </div>
+
+                    <div style="text-align:center; margin-bottom:12px;">
+                        <div class="biocapacity-line">
+                            <span class="bc-label">Biocapacidad Tierra: 1.6 ghá</span>
+                            <div class="bc-bar-bg">
+                                <div class="bc-bar-fill" id="bcBarFill"></div>
+                                <div class="bc-marker" id="bcMarker" style="left:0%;">
+                                    <span class="bc-marker-label" id="bcMarkerLabel">0 ghá</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div style="text-align:center; margin-bottom:40px;">
@@ -236,6 +279,7 @@
                             <i class="fa-solid fa-circle" style="font-size:8px;"></i>
                             <span id="levelText">—</span>
                         </div>
+                        <p class="level-desc" id="levelDesc"></p>
                     </div>
 
                     <div class="chart-container" id="chartContainer">
@@ -249,40 +293,40 @@
                             <div class="chart-icon"><i class="fa-solid fa-house"></i></div>
                         </div>
                         <div class="chart-row">
-                            <div class="chart-label">Movilidad</div>
+                            <div class="chart-label">Energía</div>
                             <div class="chart-bar-bg">
                                 <div class="chart-bar" id="bar2">
                                     <span class="chart-bar-value" id="barVal2"></span>
                                 </div>
                             </div>
-                            <div class="chart-icon"><i class="fa-solid fa-car"></i></div>
+                            <div class="chart-icon"><i class="fa-solid fa-bolt"></i></div>
                         </div>
                         <div class="chart-row">
-                            <div class="chart-label">Electrónica</div>
+                            <div class="chart-label">Transporte</div>
                             <div class="chart-bar-bg">
                                 <div class="chart-bar" id="bar3">
                                     <span class="chart-bar-value" id="barVal3"></span>
                                 </div>
                             </div>
-                            <div class="chart-icon"><i class="fa-solid fa-laptop"></i></div>
+                            <div class="chart-icon"><i class="fa-solid fa-car"></i></div>
                         </div>
                         <div class="chart-row">
-                            <div class="chart-label">Textiles</div>
+                            <div class="chart-label">Alimentación</div>
                             <div class="chart-bar-bg">
                                 <div class="chart-bar" id="bar4">
                                     <span class="chart-bar-value" id="barVal4"></span>
                                 </div>
                             </div>
-                            <div class="chart-icon"><i class="fa-solid fa-shirt"></i></div>
+                            <div class="chart-icon"><i class="fa-solid fa-utensils"></i></div>
                         </div>
                         <div class="chart-row">
-                            <div class="chart-label">Muebles</div>
+                            <div class="chart-label">Residuos</div>
                             <div class="chart-bar-bg">
                                 <div class="chart-bar" id="bar5">
                                     <span class="chart-bar-value" id="barVal5"></span>
                                 </div>
                             </div>
-                            <div class="chart-icon"><i class="fa-solid fa-couch"></i></div>
+                            <div class="chart-icon"><i class="fa-solid fa-trash-can"></i></div>
                         </div>
                     </div>
 
@@ -290,27 +334,27 @@
                         <div class="result-card">
                             <i class="fa-solid fa-house"></i>
                             <h4>Vivienda</h4>
-                            <p id="r1">0 Ton</p>
+                            <p id="r1">0 ghá</p>
+                        </div>
+                        <div class="result-card">
+                            <i class="fa-solid fa-bolt"></i>
+                            <h4>Energía</h4>
+                            <p id="r2">0 ghá</p>
                         </div>
                         <div class="result-card">
                             <i class="fa-solid fa-car"></i>
-                            <h4>Movilidad</h4>
-                            <p id="r2">0 Ton</p>
+                            <h4>Transporte</h4>
+                            <p id="r3">0 ghá</p>
                         </div>
                         <div class="result-card">
-                            <i class="fa-solid fa-laptop"></i>
-                            <h4>Electrónica</h4>
-                            <p id="r3">0 Ton</p>
+                            <i class="fa-solid fa-utensils"></i>
+                            <h4>Alimentación</h4>
+                            <p id="r4">0 ghá</p>
                         </div>
                         <div class="result-card">
-                            <i class="fa-solid fa-shirt"></i>
-                            <h4>Textiles</h4>
-                            <p id="r4">0 Ton</p>
-                        </div>
-                        <div class="result-card">
-                            <i class="fa-solid fa-couch"></i>
-                            <h4>Muebles</h4>
-                            <p id="r5">0 Ton</p>
+                            <i class="fa-solid fa-trash-can"></i>
+                            <h4>Residuos</h4>
+                            <p id="r5">0 ghá</p>
                         </div>
                     </div>
 
@@ -322,8 +366,6 @@
 
             </div>
         </section>
-
-
 
     </div>
 

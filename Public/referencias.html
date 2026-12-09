@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metodología y Referencias — UTEC Verde</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', 'Geist', sans-serif; background: #05080A; color: #fff; overflow-x: hidden; }
+    ::selection { background: rgba(198,249,31,0.3); color: #c6f91f; }
+
+    /* Reveal animations */
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(30px); filter: blur(8px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes revealLeft {
+      from { opacity: 0; transform: translateX(-40px); filter: blur(6px); }
+      to { opacity: 1; transform: translateX(0); filter: blur(0); }
+    }
+    @keyframes revealRight {
+      from { opacity: 0; transform: translateX(40px); filter: blur(6px); }
+      to { opacity: 1; transform: translateX(0); filter: blur(0); }
+    }
+    @keyframes revealScale {
+      from { opacity: 0; transform: scale(0.9); filter: blur(6px); }
+      to { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.8; }
+    }
+    @keyframes lineGrow {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes borderPulse {
+      0%, 100% { border-color: rgba(198,249,31,0.1); }
+      50% { border-color: rgba(198,249,31,0.3); }
+    }
+    @keyframes iconSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes dashDraw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .reveal { opacity: 0; }
+    .reveal.visible { animation: reveal 0.8s cubic-bezier(0.2,0.8,0.2,1) both; }
+    .reveal-left.visible { animation: revealLeft 0.8s cubic-bezier(0.2,0.8,0.2,1) both; }
+    .reveal-right.visible { animation: revealRight 0.8s cubic-bezier(0.2,0.8,0.2,1) both; }
+    .reveal-scale.visible { animation: revealScale 0.7s cubic-bezier(0.2,0.8,0.2,1) both; }
+    .d1 { animation-delay: 0.1s !important; }
+    .d2 { animation-delay: 0.2s !important; }
+    .d3 { animation-delay: 0.3s !important; }
+    .d4 { animation-delay: 0.4s !important; }
+    .d5 { animation-delay: 0.5s !important; }
+    .d6 { animation-delay: 0.6s !important; }
+    .d7 { animation-delay: 0.7s !important; }
+
+    .divider-gradient {
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
+      height: 1px;
+    }
+
+    .footprint-card {
+      transition: all 0.4s cubic-bezier(0.2,0.8,0.2,1);
+      position: relative;
+      overflow: hidden;
+    }
+    .footprint-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--card-accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s cubic-bezier(0.2,0.8,0.2,1);
+    }
+    .footprint-card:hover::before { transform: scaleX(1); }
+    .footprint-card:hover {
+      background: rgba(255,255,255,0.03);
+      border-color: rgba(255,255,255,0.15);
+      transform: translateY(-2px);
+    }
+
+    .ref-item {
+      transition: all 0.3s ease;
+      position: relative;
+      padding-left: 20px;
+    }
+    .ref-item::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 10px;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--section-color, #c6f91f);
+      opacity: 0.6;
+      transition: all 0.3s ease;
+    }
+    .ref-item:hover::before {
+      opacity: 1;
+      box-shadow: 0 0 8px var(--section-color, #c6f91f);
+      transform: scale(1.3);
+    }
+    .ref-item:hover {
+      color: rgba(255,255,255,0.8);
+    }
+
+    .credit-card {
+      transition: all 0.4s cubic-bezier(0.2,0.8,0.2,1);
+    }
+    .credit-card:hover {
+      background: rgba(255,255,255,0.03);
+      border-color: rgba(255,255,255,0.15);
+      transform: translateY(-2px);
+    }
+
+    .section-number {
+      font-size: 80px;
+      font-weight: 700;
+      line-height: 1;
+      color: rgba(198,249,31,0.04);
+      position: absolute;
+      top: -20px;
+      right: 20px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      background: #c6f91f;
+      z-index: 100;
+      transition: width 0.1s linear;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+    .tab-btn {
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .tab-btn.active {
+      color: #c6f91f;
+      border-color: rgba(198,249,31,0.3);
+      background: rgba(198,249,31,0.05);
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 20%; right: 20%;
+      height: 1px;
+      background: #c6f91f;
+    }
+
+    .declaration-box {
+      position: relative;
+      overflow: hidden;
+    }
+    .declaration-box::before {
+      content: '"';
+      position: absolute;
+      top: -10px; left: 20px;
+      font-size: 120px;
+      font-family: 'Geist', serif;
+      color: rgba(198,249,31,0.06);
+      line-height: 1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Scroll Progress -->
+  <div id="scrollProgress" class="scroll-progress" style="width: 0%;"></div>
+
+  <!-- Background Effects -->
+  <div class="fixed top-0 left-0 w-full h-full pointer-events-none overflow-hidden z-0">
+    <div class="absolute top-[-200px] left-[-200px] w-[800px] h-[800px] rounded-full" style="background: rgba(198,249,31,0.025); filter: blur(120px);"></div>
+    <div class="absolute top-[40%] right-[-300px] w-[600px] h-[600px] rounded-full" style="background: rgba(198,249,31,0.015); filter: blur(100px);"></div>
+    <div class="absolute bottom-[-200px] left-[30%] w-[700px] h-[700px] rounded-full" style="background: rgba(198,249,31,0.02); filter: blur(120px);"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="relative z-10">
+
+    <!-- ===== HEADER ===== -->
+    <header class="pt-20 pb-12 px-6 max-w-5xl mx-auto">
+      <div class="reveal d1 flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: rgba(198,249,31,0.1); border: 1px solid rgba(198,249,31,0.2);">
+          <i data-lucide="flask-conical" class="w-5 h-5 text-[#c6f91f]"></i>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-[#c6f91f]">UTEC Verde</span>
+          <span class="text-white/20">·</span>
+          <span class="text-[10px] font-medium tracking-[0.1em] uppercase text-white/40">Calculadoras Ambientales</span>
+        </div>
+      </div>
+
+      <h1 class="reveal d2 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-light tracking-tighter leading-[1.05] mb-6">
+        Metodología,<br>
+        <span class="text-[#c6f91f]">Fundamentación Científica</span><br>
+        y Referencias Bibliográficas
+      </h1>
+
+      <p class="reveal d3 text-white/50 text-base sm:text-lg font-light leading-relaxed max-w-3xl">
+        Las calculadoras ambientales incluidas en esta plataforma han sido desarrolladas con fines educativos, académicos, investigativos y de sensibilización ambiental, utilizando metodologías científicas, factores de emisión y modelos de evaluación reconocidos internacionalmente.
+      </p>
+
+      <div class="reveal d4 mt-8 flex flex-wrap gap-3">
+        <a href="#huellas" class="inline-flex items-center gap-2 bg-[#c6f91f] text-black font-medium text-xs px-4 py-2.5 rounded-lg hover:bg-[#d4ff4a] transition-colors duration-300">
+          <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+          Ver huellas ambientales
+        </a>
+        <a href="#referencias" class="inline-flex items-center gap-2 text-white/60 text-xs px-4 py-2.5 rounded-lg border border-white/10 hover:bg-white/[0.03] hover:text-white/80 transition-all duration-300">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          Ir a referencias
+        </a>
+      </div>
+    </header>
+
+    <div class="divider-gradient max-w-5xl mx-auto"></div>
+
+    <!-- ===== INTRO TEXT ===== -->
+    <section class="px-6 py-16 max-w-5xl mx-auto">
+      <div class="reveal grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-4">
+          <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-[#c6f91f] block mb-3">Fundamentación</span>
+          <h2 class="text-2xl sm:text-3xl font-light tracking-tighter leading-tight">
+            Base científica de las estimaciones
+          </h2>
+        </div>
+        <div class="md:col-span-8 space-y-4 text-white/50 text-[15px] font-light leading-[1.8]">
+          <p>Los parámetros empleados para la estimación de la huella de carbono, huella hídrica, huella ecológica, huella energética y huella de residuos se fundamentan en estándares y metodologías desarrolladas por organismos internacionales especializados en sostenibilidad y gestión ambiental.</p>
+          <p>Las estimaciones generadas constituyen <span class="text-white/80 font-normal">valores orientativos</span> obtenidos mediante modelos científicamente aceptados y tienen como finalidad fortalecer la educación ambiental, la investigación y la toma de decisiones responsables en materia de sostenibilidad.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HUELLAS AMBIENTALES ===== -->
+    <section id="huellas" class="px-6 py-16 max-w-5xl mx-auto">
+      <div class="reveal mb-10">
+        <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-[#c6f91f] block mb-3">01 — Huellas Consideradas</span>
+        <h2 class="text-3xl sm:text-4xl font-light tracking-tighter">Huellas ambientales</h2>
+        <p class="text-white/40 text-sm font-light mt-2">Cada huella se calcula con la metodología de su organismo referente a nivel mundial.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Carbono -->
+        <div class="footprint-card reveal d1 border border-white/[0.06] rounded-xl p-6" style="--card-accent: #c6f91f;">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(198,249,31,0.08); border: 1px solid rgba(198,249,31,0.15);">
+            <i data-lucide="cloud" class="w-6 h-6 text-[#c6f91f]"></i>
+          </div>
+          <h3 class="text-white font-medium text-base mb-2">Huella de Carbono</h3>
+          <p class="text-white/40 text-sm font-light leading-relaxed mb-4">Estimación de emisiones de gases de efecto invernadero (GEI) asociadas a actividades humanas.</p>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-semibold tracking-[0.1em] uppercase px-2 py-1 rounded" style="background: rgba(198,249,31,0.08); color: #c6f91f;">IPCC</span>
+            <span class="text-white/20 text-xs">Panel Intergubernamental sobre Cambio Climático</span>
+          </div>
+        </div>
+
+        <!-- Hídrica -->
+        <div class="footprint-card reveal d2 border border-white/[0.06] rounded-xl p-6" style="--card-accent: #60a5fa;">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(96,165,250,0.08); border: 1px solid rgba(96,165,250,0.15);">
+            <i data-lucide="droplets" class="w-6 h-6 text-[#60a5fa]"></i>
+          </div>
+          <h3 class="text-white font-medium text-base mb-2">Huella Hídrica</h3>
+          <p class="text-white/40 text-sm font-light leading-relaxed mb-4">Volumen total de agua dulce utilizado para producir los bienes y servicios consumidos.</p>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-semibold tracking-[0.1em] uppercase px-2 py-1 rounded" style="background: rgba(96,165,250,0.08); color: #60a5fa;">WFN</span>
+            <span class="text-white/20 text-xs">Water Footprint Network (Hoekstra, 2002)</span>
+          </div>
+        </div>
+
+        <!-- Ecológica -->
+        <div class="footprint-card reveal d3 border border-white/[0.06] rounded-xl p-6" style="--card-accent: #34d399;">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.15);">
+            <i data-lucide="globe-2" class="w-6 h-6 text-[#34d399]"></i>
+          </div>
+          <h3 class="text-white font-medium text-base mb-2">Huella Ecológica</h3>
+          <p class="text-white/40 text-sm font-light leading-relaxed mb-4">Superficie de tierra y agua productiva necesaria para producir los recursos consumidos.</p>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-semibold tracking-[0.1em] uppercase px-2 py-1 rounded" style="background: rgba(52,211,153,0.08); color: #34d399;">GFN</span>
+            <span class="text-white/20 text-xs">Global Footprint Network (Wackernagel y Rees)</span>
+          </div>
+        </div>
+
+        <!-- Energética -->
+        <div class="footprint-card reveal d4 border border-white/[0.06] rounded-xl p-6" style="--card-accent: #fbbf24;">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.15);">
+            <i data-lucide="zap" class="w-6 h-6 text-[#fbbf24]"></i>
+          </div>
+          <h3 class="text-white font-medium text-base mb-2">Huella Energética</h3>
+          <p class="text-white/40 text-sm font-light leading-relaxed mb-4">Consumo total de energía directa e indirecta asociado a actividades y procesos.</p>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-semibold tracking-[0.1em] uppercase px-2 py-1 rounded" style="background: rgba(251,191,36,0.08); color: #fbbf24;">IEA / IPCC</span>
+            <span class="text-white/20 text-xs">Agencia Internacional de Energía</span>
+          </div>
+        </div>
+
+        <!-- Residuos -->
+        <div class="footprint-card reveal d5 border border-white/[0.06] rounded-xl p-6 sm:col-span-2 lg:col-span-2" style="--card-accent: #f472b6;">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(244,114,182,0.08); border: 1px solid rgba(244,114,182,0.15);">
+            <i data-lucide="recycle" class="w-6 h-6 text-[#f472b6]"></i>
+          </div>
+          <h3 class="text-white font-medium text-base mb-2">Huella de Residuos (Reciclaje)</h3>
+          <p class="text-white/40 text-sm font-light leading-relaxed mb-4">Evaluación del impacto ambiental generado por los residuos sólidos y su gestión mediante Análisis de Ciclo de Vida (ACV), considerando tasas de reciclaje, disposición final y potencial de contaminación.</p>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] font-semibold tracking-[0.1em] uppercase px-2 py-1 rounded" style="background: rgba(244,114,182,0.08); color: #f472b6;">UNEP</span>
+            <span class="text-white/20 text-xs">Programa de las Naciones Unidas para el Medio Ambiente</span>
+            <span class="text-white/10 mx-1">|</span>
+            <span class="text-[10px] font-semibold tracking-[0.1em] uppercase px-2 py-1 rounded" style="background: rgba(244,114,182,0.08); color: #f472b6;">ISO 14040</span>
+            <span class="text-white/20 text-xs">Análisis de Ciclo de Vida</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-gradient max-w-5xl mx-auto"></div>
+
+    <!-- ===== REFERENCIAS BIBLIOGRÁFICAS ===== -->
+    <section id="referencias" class="px-6 py-20 max-w-5xl mx-auto">
+      <div class="reveal mb-10">
+        <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-[#c6f91f] block mb-3">02 — Fuentes</span>
+        <h2 class="text-3xl sm:text-4xl font-light tracking-tighter">Referencias bibliográficas</h2>
+        <p class="text-white/40 text-sm font-light mt-2">Organizadas por tipo de huella ambiental. </p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="reveal d1 flex flex-wrap gap-1 mb-10 p-1 bg-white/[0.02] border border-white/[0.06] rounded-xl inline-flex">
+        <button class="tab-btn active text-xs font-medium px-4 py-2 rounded-lg border border-transparent" data-tab="carbono" onclick="switchTab('carbono', this)">
+          <span class="hidden sm:inline">Huella de </span>Carbono
+        </button>
+        <button class="tab-btn text-xs font-medium px-4 py-2 rounded-lg border border-transparent text-white/50 hover:text-white/70" data-tab="hidrica" onclick="switchTab('hidrica', this)">
+          <span class="hidden sm:inline">Huella </span>Hídrica
+        </button>
+        <button class="tab-btn text-xs font-medium px-4 py-2 rounded-lg border border-transparent text-white/50 hover:text-white/70" data-tab="ecologica" onclick="switchTab('ecologica', this)">
+          <span class="hidden sm:inline">Huella </span>Ecológica
+        </button>
+        <button class="tab-btn text-xs font-medium px-4 py-2 rounded-lg border border-transparent text-white/50 hover:text-white/70" data-tab="energetica" onclick="switchTab('energetica', this)">
+          <span class="hidden sm:inline">Huella </span>Energética
+        </button>
+        <button class="tab-btn text-xs font-medium px-4 py-2 rounded-lg border border-transparent text-white/50 hover:text-white/70" data-tab="residuos" onclick="switchTab('residuos', this)">
+          <span class="hidden sm:inline">Huella de </span>Residuos
+        </button>
+      </div>
+
+      <!-- Tab Panels -->
+      <div id="tabPanels">
+
+        <!-- Carbono -->
+        <div id="tab-carbono" class="tab-panel">
+          <div class="relative border border-white/[0.06] rounded-xl p-6 sm:p-8" style="--section-color: #c6f91f;">
+            <span class="section-number">C</span>
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(198,249,31,0.08); border: 1px solid rgba(198,249,31,0.15);">
+                <i data-lucide="cloud" class="w-4 h-4 text-[#c6f91f]"></i>
+              </div>
+              <div>
+                <h3 class="text-white font-medium text-sm">Huella de Carbono</h3>
+                <p class="text-white/30 text-xs">Metodología del IPCC</p>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div class="ref-item cursor-pointer text-white/50 text-sm font-light leading-relaxed" onclick="copyRef(this)" title="Clic para copiar">
+                IPCC. (2006). <em>2006 IPCC Guidelines for National Greenhouse Gas Inventories</em>. Intergovernmental Panel on Climate Change.
+              </div>
+              <div class="ref-item cursor-pointer text-white/50 text-sm font-light leading-relaxed" onclick="copyRef(this)" title="Clic para copiar">
+                IPCC. (2021). <em>Climate Change 2021: The Physical Science Basis</em>. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hídrica -->
+        <div id="tab-hidrica" class="tab-panel hidden">
+          <div class="relative border border-white/[0.06] rounded-xl p-6 sm:p-8" style="--section-color: #60a5fa;">
+            <span class="section-number">H</span>
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(96,165,250,0.08); border: 1px solid rgba(96,165,250,0.15);">
+                <i data-lucide="droplets" class="w-4 h-4 text-[#60a5fa]"></i>
+              </div>
+              <div>
+                <h3 class="text-white font-medium text-sm">Huella Hídrica</h3>
+                <p class="text-white/30 text-xs">Metodología de Water Footprint Network</p>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div class="ref-item cursor-pointer text-white/50 text-sm font-light leading-relaxed" onclick="copyRef(this)" title="Clic para copiar">
+                Hoekstra, A. Y., & Hung, P. Q. (2002). <em>Virtual Water Trade: A Quantification of Virtual Water Flows Between Nations in Relation to International Crop Trade</em>. Value of Water Research Report Series No. 11, UNESCO-IHE.
+              </div>
+              <div class="ref-item cursor-pointer text-white/50 text-sm font-light leading-relaxed" onclick="copyRef(this)" title="Clic para copiar">
+                Hoekstra, A. Y., Chapagain, A. K., Aldaya, M. M., & Mekonnen, M. M. (2011). <em>The Water Footprint Assessment Manual: Setting the Global Standard</em>. Earthscan, London.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ecológica -->
+        <div id="tab-ecologica" class="tab-panel hidden">
+          <div class="relative border border-white/[0.06] rounded-xl p-6 sm:p-8" style="--section-color: #34d399;">
+            <span class="section-number">E</span>
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.15);">
+                <i data-lucide="globe-2" class="w-4 h-4 text-[#34d399]"></i>
+              </div>
+              <div>
+                <h3 class="text-white font-medium text-sm">Huella Ecológica</h3>
+                <p class="text-white/30 text-xs">Metodología de Global Footprint Network</p>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div class="ref-item cursor-pointer text-white/50 text-sm font-light leading-relaxed" onclick="copyRef(this)" title="Clic para copiar">
+                Wackernagel, M., & Rees, W. (1996). <em>Our Ecological Footprint: Reducing Human Impact on the Earth</em>. New Society Publishers, Gabriola Island.
+              </div>
+              <div class="ref-item cursor-pointer text-white/50 text-sm font-light leading-relaxed" onclick="copyRef(this)" title="Clic para copiar">
+                Global Footprint Network. (s.f.). <em>Ecological Footprint and Biocapacity Accounting Methodology</em>. Recuperado de https://www.footprintnetwork.org/
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Energética -->
+        <div id="tab-energetica" class="tab-panel hidden">
+          <div class="relative border border-white/[0.06] rounded-xl p-6 sm:p-8" style="--section-color: #fbbf24;">
+            <span class="section-number">E</span>
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.15);">
+                <i data-lucide="zap" class="w-4 h-4 text-[#fbbf24]"></i>
+              </div>
+              <div>
+                <h3 class="text-white font-medium text-sm">Huella Energética</h3>
+                <p class="text-white/30 text-xs">Metodología de la IEA e IPCC</p>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div class="ref-item cursor-pointer text-white/50 text-sm font-light leading-relaxed" onclick="copyRef(this)" title="Clic para copiar">
+                International Energy Agency (IEA). (s.f.). <em>Emissions Factors Database</em>. Recuperado de https://www.iea.org/
+              </div>
+              <div class="ref-item cursor-pointer text-white/50 text-sm font-light leading-relaxed" onclick="copyRef(this)" title="Clic para copiar">
+                IPCC. (2006). <em>2006 IPCC Guidelines for National Greenhouse Gas Inventories</em>. Intergovernmental Panel on Climate Change. Capítulo 2: Energy.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Residuos -->
+        <div id="tab-residuos" class="tab-panel hidden">
+          <div class="relative border border-white/[0.06] rounded-xl p-6 sm:p-8" style="--section-color: #f472b6;">
+            <span class="section-number">R</span>
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(244,114,182,0.08); border: 1px solid rgba(244,114,182,0.15);">
+                <i data-lucide="recycle" class="w-4 h-4 text-[#f472b6]"></i>
+              </div>
+              <div>
+                <h3 class="text-white font-medium text-sm">Huella de Residuos (Reciclaje)</h3>
+                <p class="text-white/30 text-xs">UNEP e ISO 14040 — Análisis de Ciclo de Vida</p>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div class="ref-item cursor-pointer text-white/50 text-sm font-light leading-relaxed" onclick="copyRef(this)" title="Clic para copiar">
+                United Nations Environment Programme (UNEP). (2015). <em>Global Waste Management Outlook</em>. UNEP, Nairobi.
+              </div>
+              <div class="ref-item cursor-pointer text-white/50 text-sm font-light leading-relaxed" onclick="copyRef(this)" title="Clic para copiar">
+                ISO 14040:2006. <em>Environmental Management — Life Cycle Assessment — Principles and Framework</em>. International Organization for Standardization, Geneva.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Reference general UTEC -->
+      <div class="reveal mt-8 border border-[#c6f91f]/10 rounded-xl p-6 sm:p-8" style="background: rgba(198,249,31,0.02);">
+        <div class="flex items-center gap-2 mb-4">
+          <i data-lucide="building-2" class="w-4 h-4 text-[#c6f91f]"></i>
+          <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-[#c6f91f]">Referencia de la plataforma</span>
+        </div>
+        <p class="ref-item cursor-pointer text-white/50 text-sm font-light leading-relaxed" style="--section-color: #c6f91f;" onclick="copyRef(this)" title="Clic para copiar">
+          Universidad Tecnológica de El Salvador (UTEC). (2026). <em>Calculadoras Ambientales UTEC Verde: Herramienta para la estimación de huellas ambientales basada en estándares internacionales</em>. Vice Rectoría de Investigación y Proyección Social, Dirección de Investigaciones y Programa de Sostenibilidad Ambiental UTEC Verde. San Salvador, El Salvador.
+        </p>
+      </div>
+    </section>
+
+    <div class="divider-gradient max-w-5xl mx-auto"></div>
+
+    <!-- ===== CRÉDITOS ===== -->
+    <section id="creditos" class="px-6 py-20 max-w-5xl mx-auto">
+      <div class="reveal mb-10">
+        <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-[#c6f91f] block mb-3">03 — Equipo</span>
+        <h2 class="text-3xl sm:text-4xl font-light tracking-tighter">Créditos del proyecto</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- Ciencia -->
+        <div class="reveal d1 credit-card border border-white/[0.06] rounded-xl p-6">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, rgba(198,249,31,0.15), rgba(198,249,31,0.05)); border: 1px solid rgba(198,249,31,0.2);">
+              <i data-lucide="flask-conical" class="w-5 h-5 text-[#c6f91f]"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-semibold tracking-[0.12em] uppercase text-[#c6f91f] mb-1 block">Base Científica y Metodológica</span>
+              <h3 class="text-white font-medium text-base mb-1">Lic. René Armando Sigüenza Guzmán</h3>
+              <p class="text-white/40 text-sm font-light leading-relaxed">Responsable de la fundamentación científica, selección de metodologías internacionales, definición de parámetros ambientales, validación académica y conceptualización de las calculadoras ambientales.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Programación -->
+        <div class="reveal d2 credit-card border border-white/[0.06] rounded-xl p-6">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, rgba(96,165,250,0.15), rgba(96,165,250,0.05)); border: 1px solid rgba(96,165,250,0.2);">
+              <i data-lucide="code-2" class="w-5 h-5 text-[#60a5fa]"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-semibold tracking-[0.12em] uppercase text-[#60a5fa] mb-1 block">Base de Programación y Desarrollo</span>
+              <h3 class="text-white font-medium text-base mb-1">Rocío Daniela Ramos Ortiz</h3>
+              <p class="text-white/40 text-sm font-light leading-relaxed">Responsable del diseño, desarrollo, programación e implementación tecnológica de las calculadoras ambientales y de la plataforma informática.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vice Rectoría -->
+        <div class="reveal d3 credit-card border border-white/[0.06] rounded-xl p-6">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, rgba(52,211,153,0.15), rgba(52,211,153,0.05)); border: 1px solid rgba(52,211,153,0.2);">
+              <i data-lucide="landmark" class="w-5 h-5 text-[#34d399]"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-semibold tracking-[0.12em] uppercase text-[#34d399] mb-1 block">Vice Rectoría de Investigación y Proyección Social</span>
+              <h3 class="text-white font-medium text-base mb-1">Dra. Noris Isabel López Guevara</h3>
+              <p class="text-white/40 text-sm font-light leading-relaxed">Vice Rectora de Investigación y Proyección Social.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dirección de Investigaciones -->
+        <div class="reveal d4 credit-card border border-white/[0.06] rounded-xl p-6">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, rgba(251,191,36,0.15), rgba(251,191,36,0.05)); border: 1px solid rgba(251,191,36,0.2);">
+              <i data-lucide="search" class="w-5 h-5 text-[#fbbf24]"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-semibold tracking-[0.12em] uppercase text-[#fbbf24] mb-1 block">Dirección de Investigaciones</span>
+              <h3 class="text-white font-medium text-base mb-1">Dra. Camila Calle Mineros</h3>
+              <p class="text-white/40 text-sm font-light leading-relaxed">Directora de Investigaciones.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- UTEC Verde -->
+        <div class="reveal d5 credit-card border border-white/[0.06] rounded-xl p-6 md:col-span-2">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, rgba(244,114,182,0.15), rgba(244,114,182,0.05)); border: 1px solid rgba(244,114,182,0.2);">
+              <i data-lucide="leaf" class="w-5 h-5 text-[#f472b6]"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-semibold tracking-[0.12em] uppercase text-[#f472b6] mb-1 block">Programa de Sostenibilidad Ambiental UTEC Verde</span>
+              <h3 class="text-white font-medium text-base mb-1">Dra. Lissette Cristalina Canales de Ramírez</h3>
+              <p class="text-white/40 text-sm font-light leading-relaxed">Directora del Programa de Sostenibilidad Ambiental UTEC Verde.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-gradient max-w-5xl mx-auto"></div>
+
+    <!-- ===== DECLARACIÓN INSTITUCIONAL ===== -->
+    <section class="px-6 py-20 max-w-5xl mx-auto">
+      <div class="reveal mb-10">
+        <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-[#c6f91f] block mb-3">04 — Declaración</span>
+        <h2 class="text-3xl sm:text-4xl font-light tracking-tighter">Declaración institucional</h2>
+      </div>
+
+      <div class="reveal d1 declaration-box border border-white/[0.06] rounded-2xl p-8 sm:p-10" style="background: rgba(255,255,255,0.01);">
+        <div class="relative z-10 space-y-4 text-white/50 text-[15px] font-light leading-[1.8]">
+          <p>Las calculadoras ambientales desarrolladas por la <span class="text-white font-normal">Universidad Tecnológica de El Salvador (UTEC)</span>, a través de la Vice Rectoría de Investigación y Proyección Social, la Dirección de Investigaciones y el Programa de Sostenibilidad Ambiental UTEC Verde, constituyen herramientas educativas fundamentadas en metodologías científicas internacionales reconocidas para la estimación de la huella de carbono, huella hídrica, huella ecológica, huella energética y huella de residuos.</p>
+          <p>Los parámetros empleados se basan en referencias del <span class="text-white font-normal">Panel Intergubernamental sobre Cambio Climático (IPCC)</span>, <span class="text-white font-normal">Water Footprint Network</span>, <span class="text-white font-normal">Global Footprint Network</span>, <span class="text-white font-normal">Agencia Internacional de Energía (IEA)</span>, <span class="text-white font-normal">Programa de las Naciones Unidas para el Medio Ambiente (UNEP)</span> y la <span class="text-white font-normal">norma ISO 14040</span> sobre Análisis de Ciclo de Vida, garantizando una base metodológica alineada con estándares internacionales de sostenibilidad ambiental.</p>
+          <p>Los resultados generados tienen fines educativos, académicos, investigativos y de sensibilización ambiental, promoviendo la comprensión de los impactos ambientales asociados al uso de recursos naturales, energía y gestión de residuos, así como el fortalecimiento de una <span class="text-[#c6f91f] font-normal">cultura de sostenibilidad</span> dentro y fuera de la comunidad universitaria.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-gradient max-w-5xl mx-auto"></div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="px-6 pt-16 pb-12 max-w-5xl mx-auto">
+      <div class="reveal grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
+        <!-- Institución -->
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(198,249,31,0.1); border: 1px solid rgba(198,249,31,0.2);">
+              <i data-lucide="graduation-cap" class="w-4 h-4 text-[#c6f91f]"></i>
+            </div>
+            <span class="text-white font-medium text-sm">UTEC Verde</span>
+          </div>
+          <p class="text-white/30 text-xs font-light leading-relaxed">Universidad Tecnológica de El Salvador<br>Vice Rectoría de Investigación y Proyección Social<br>Dirección de Investigaciones<br>Programa de Sostenibilidad Ambiental</p>
+        </div>
+
+        <!-- Huellas -->
+        <div>
+          <h4 class="text-white/50 text-xs font-semibold tracking-wider uppercase mb-4">Huellas ambientales</h4>
+          <ul class="space-y-2">
+            <li class="flex items-center gap-2 text-white/30 text-xs font-light"><span class="w-2 h-2 rounded-full" style="background: #c6f91f;"></span> Huella de Carbono</li>
+            <li class="flex items-center gap-2 text-white/30 text-xs font-light"><span class="w-2 h-2 rounded-full" style="background: #60a5fa;"></span> Huella Hídrica</li>
+            <li class="flex items-center gap-2 text-white/30 text-xs font-light"><span class="w-2 h-2 rounded-full" style="background: #34d399;"></span> Huella Ecológica</li>
+            <li class="flex items-center gap-2 text-white/30 text-xs font-light"><span class="w-2 h-2 rounded-full" style="background: #fbbf24;"></span> Huella Energética</li>
+            <li class="flex items-center gap-2 text-white/30 text-xs font-light"><span class="w-2 h-2 rounded-full" style="background: #f472b6;"></span> Huella de Residuos</li>
+          </ul>
+        </div>
+
+        <!-- Ubicación -->
+        <div>
+          <h4 class="text-white/50 text-xs font-semibold tracking-wider uppercase mb-4">Ubicación</h4>
+          <div class="flex items-start gap-2 text-white/30 text-xs font-light">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-white/20"></i>
+            <span>San Salvador, El Salvador</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider-gradient mb-8"></div>
+
+      <!-- Copyright -->
+
+        <center><p class="text-white/20 text-xs font-light">
+          &copy; 2026 Universidad Tecnológica de El Salvador (UTEC). Todos los derechos reservados.
+        </p></center>
+      
+    
+    </footer>
+
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2"></div>
+
+  <script>
+    // ===== SCROLL REVEAL =====
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          // Don't unobserve to allow re-trigger if needed, but for performance:
+          // observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+      observer.observe(el);
+    });
+
+    // ===== SCROLL PROGRESS =====
+    window.addEventListener('scroll', () => {
+      const winScroll = document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      document.getElementById('scrollProgress').style.width = scrolled + '%';
+    });
+
+    // ===== TAB SWITCHING =====
+    function switchTab(tabName, btn) {
+      // Hide all panels
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      // Show target
+      const target = document.getElementById('tab-' + tabName);
+      if (target) {
+        target.classList.remove('hidden');
+        // Animate in
+        target.style.animation = 'none';
+        target.offsetHeight; // trigger reflow
+        target.style.animation = 'reveal 0.5s cubic-bezier(0.2,0.8,0.2,1) both';
+      }
+      // Update buttons
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('text-white/50');
+      });
+      btn.classList.add('active');
+      btn.classList.remove('text-white/50');
+    }
+
+    // ===== COPY REFERENCE =====
+    function copyRef(el) {
+      const text = el.innerText.trim();
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Referencia copiada al portapapeles');
+      }).catch(() => {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Referencia copiada al portapapeles');
+      });
+
+      // Visual feedback
+      el.style.color = 'rgba(198,249,31,0.8)';
+      el.style.transition = 'color 0.3s ease';
+      setTimeout(() => {
+        el.style.color = '';
+      }, 800);
+    }
+
+    // ===== TOAST =====
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'flex items-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-medium';
+      toast.style.cssText = 'background: rgba(198,249,31,0.1); border-color: rgba(198,249,31,0.25); color: #c6f91f; backdrop-filter: blur(12px); animation: reveal 0.3s ease both;';
+      toast.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>${message}`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.animation = 'none';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2200);
+    }
+
+    // ===== SMOOTH SCROLL =====
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // ===== INIT ICONS =====
+    lucide.createIcons();
+  </script>
+</body>
+</html>

@@ -68,6 +68,88 @@
             z-index: 1
         }
 
+        /* --- PANTALLA DE BLOQUEO (LOGIN) --- */
+        .access-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--forest-dark);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .access-card {
+            background: var(--card);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            width: 90%;
+            max-width: 360px;
+        }
+
+        .access-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--forest);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: var(--cream);
+            font-size: 24px;
+        }
+
+        .access-card h2 {
+            font-family: 'DM Serif Display', serif;
+            color: var(--forest-dark);
+            margin-bottom: 8px;
+            font-size: 1.5rem;
+        }
+
+        .access-card p {
+            color: var(--ink3);
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .access-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--sand);
+            border-radius: 10px;
+            text-align: center;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .access-input:focus {
+            outline: none;
+            border-color: var(--forest);
+        }
+
+        .access-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--forest);
+            color: var(--cream);
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: background 0.3s;
+        }
+
+        .access-btn:hover {
+            background: var(--forest-light);
+        }
+
+        /* --- ESTILOS ORIGINALES --- */
         .topbar {
             position: sticky;
             top: 0;
@@ -591,6 +673,17 @@
 
 <body>
 
+    <!-- PANTALLA DE ACCESO -->
+    <div class="access-overlay" id="accessOverlay">
+        <div class="access-card">
+            <div class="access-icon"><i class="fa-solid fa-lock"></i></div>
+            <h2>Acceso Restringido</h2>
+            <p>Esta área es exclusiva para administradores. Ingresa la contraseña para continuar.</p>
+            <input type="password" class="access-input" id="passwordInput" placeholder="Contraseña" onkeypress="if(event.key==='Enter') verificarAcceso()">
+            <button class="access-btn" onclick="verificarAcceso()">Ingresar</button>
+        </div>
+    </div>
+
     <div class="page">
         <header class="topbar" id="topbar">
             <div class="topbar-inner">
@@ -680,7 +773,19 @@
 
     <script>
         let allData = [];
-        let currentFilteredData = []; // NUEVO: Guarda lo que se está viendo actualmente
+        let currentFilteredData = []; 
+
+        // FUNCIÓN PARA VERIFICAR LA CONTRASEÑA
+        function verificarAcceso() {
+            const pass = document.getElementById('passwordInput').value;
+            if (pass === 'administrador') {
+                document.getElementById('accessOverlay').style.display = 'none';
+                cargarDatos(); 
+            } else {
+                alert('Contraseña incorrecta. Acceso denegado.');
+                document.getElementById('passwordInput').value = '';
+            }
+        }
 
         window.addEventListener('scroll', () => {
             document.getElementById('topbar').classList.toggle('scrolled', window.scrollY > 20);
@@ -769,11 +874,11 @@
                 filtered = filtered.filter(d => d.nombre.toLowerCase().includes(search));
             }
 
-            currentFilteredData = filtered; // NUEVO: Actualizamos la variable global
+            currentFilteredData = filtered; 
             renderTable(filtered);
         }
 
-        /* NUEVA FUNCIÓN: Descargar PDF nativo con AutoTable */
+        /* FUNCIÓN: Descargar PDF nativo con AutoTable */
         function descargarPDF() {
             if (currentFilteredData.length === 0) {
                 alert('No hay datos en la tabla para descargar.');
@@ -785,12 +890,10 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generando...';
             btn.disabled = true;
 
-            // Usamos setTimeout para darle tiempo al navegador de actualizar el botón antes de calcular el PDF
             setTimeout(() => {
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
-                // Preparamos los datos para jsPDF-AutoTable
                 const tableData = currentFilteredData.map(d => [
                     `#${d.id}`,
                     d.nombre,
@@ -799,82 +902,80 @@
                     new Date(d.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
                 ]);
 
-                // Título del PDF
                 doc.setFontSize(18);
-                doc.setTextColor(26, 61, 40); // --forest-dark
+                doc.setTextColor(26, 61, 40); 
                 doc.text("Registros de Calculadoras", 14, 20);
 
-                // Configuración de la tabla nativa
                 doc.autoTable({
                     head: [['ID', 'Nombre', 'Calculadora', 'Resultado', 'Fecha']],
                     body: tableData,
-                    startY: 28, // Empezar debajo del título
+                    startY: 28, 
                     theme: 'grid',
                     headStyles: {
-                        fillColor: [26, 61, 40],   // Color verde oscuro de tu diseño
-                        textColor: [250, 246, 240], // Letra crema
+                        fillColor: [26, 61, 40],   
+                        textColor: [250, 246, 240], 
                         fontStyle: 'bold',
                         fontSize: 9
                     },
                     bodyStyles: {
                         fontSize: 8.5,
-                        textColor: [26, 22, 18], // --ink
+                        textColor: [26, 22, 18], 
                     },
                     alternateRowStyles: {
-                        fillColor: [250, 246, 240], // Filas pares en color crema suave
+                        fillColor: [250, 246, 240], 
                     },
                     styles: {
                         cellPadding: 4,
-                        lineColor: [229, 219, 200], // Bordes color --sand
+                        lineColor: [229, 219, 200], 
                         lineWidth: 0.2,
                         font: 'helvetica'
                     },
                     columnStyles: {
-                        0: { cellWidth: 20, halign: 'center' }, // ID
-                        1: { cellWidth: 45 },                   // Nombre
-                        2: { cellWidth: 70 },                   // Calculadora
-                        3: { cellWidth: 'auto' },               // Resultado
-                        4: { cellWidth: 35, halign: 'center' }  // Fecha
+                        0: { cellWidth: 20, halign: 'center' }, 
+                        1: { cellWidth: 45 },                   
+                        2: { cellWidth: 70 },                   
+                        3: { cellWidth: 'auto' },               
+                        4: { cellWidth: 35, halign: 'center' }  
                     }
                 });
 
-                // Agregar numeración de páginas al pie
                 const pageCount = doc.internal.getNumberOfPages();
                 for (let i = 1; i <= pageCount; i++) {
                     doc.setPage(i);
                     doc.setFontSize(8);
-                    doc.setTextColor(138, 125, 111); // --ink3
+                    doc.setTextColor(138, 125, 111); 
                     doc.text(`Página ${i} de ${pageCount}`, doc.internal.pageSize.getWidth() / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' });
                 }
 
                 doc.save('Registros_Calculadoras.pdf');
 
-                // Restaurar botón
                 btn.innerHTML = textoOriginal;
                 btn.disabled = false;
             }, 100);
         }
 
-        /* Fetch */
-        fetch("http://localhost:3000/registros")
-            .then(res => res.json())
-            .then(datos => {
-                allData = datos;
-                currentFilteredData = datos; // Inicializamos con todos los datos
+        /* FUNCIÓN PARA CARGAR LOS DATOS (Se llama solo si la contraseña es correcta) */
+        function cargarDatos() {
+            fetch("http://localhost:3006/registros")
+                .then(res => res.json())
+                .then(datos => {
+                    allData = datos;
+                    currentFilteredData = datos; 
 
-                populateFilter(datos);
-                renderTable(datos);
-                renderStats(datos);
+                    populateFilter(datos);
+                    renderTable(datos);
+                    renderStats(datos);
 
-                document.getElementById('filterCalc').addEventListener('change', applyFilters);
-                document.getElementById('searchInput').addEventListener('input', applyFilters);
-            })
-            .catch(error => {
-                console.error('Error al cargar los datos:', error);
-                document.getElementById('emptyState').style.display = 'block';
-                document.getElementById('emptyState').querySelector('h3').textContent = 'Error de conexión';
-                document.getElementById('emptyState').querySelector('p').textContent = 'No se pudieron cargar los registros. Verifica la conexión con el servidor.';
-            });
+                    document.getElementById('filterCalc').addEventListener('change', applyFilters);
+                    document.getElementById('searchInput').addEventListener('input', applyFilters);
+                })
+                .catch(error => {
+                    console.error('Error al cargar los datos:', error);
+                    document.getElementById('emptyState').style.display = 'block';
+                    document.getElementById('emptyState').querySelector('h3').textContent = 'Error de conexión';
+                    document.getElementById('emptyState').querySelector('p').textContent = 'No se pudieron cargar los registros. Verifica la conexión con el servidor.';
+                });
+        }
     </script>
 
 </body>

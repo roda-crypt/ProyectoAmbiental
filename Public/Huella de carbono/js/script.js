@@ -26,7 +26,6 @@ document.addEventListener('DOMContentLoaded', function () {
         e.preventDefault();
         const nameInput = document.getElementById('userName');
         if (nameInput.value.trim() === '') {
-            // Usamos un alert más amigable o podríamos poner un error en el DOM
             nameInput.style.borderColor = 'var(--accent)';
             return;
         }
@@ -125,12 +124,12 @@ document.addEventListener('DOMContentLoaded', function () {
             transport: { gasolina: 0.21,
                          diesel: 0.17,
                          hibrido: 0.10, 
-                         public: 0.04 }, // El transporte público (busetas) es eficiente
-            energy: { electricity: 0.18 }, // Factor bajo gracias a la matriz energética renovable (geotermia, hidroeléctrica)
+                         public: 0.04 }, 
+            energy: { electricity: 0.18 }, 
             food: { carnivoro: 1.2, 
                     ocasional: 0.9,
                     vegetariano: 0.6,
-                    vegano: 0.5 }, // Dieta típica centroamericana
+                    vegano: 0.5 }, 
             consumption: {
                 clothes: { mensual: 0.5, trimestral: 0.3, anual: 0.2, 'casi-nunca': 0.1 },
                 recycle: { siempre: -0.3, 'a-veces': -0.1, nunca: 0 }
@@ -191,10 +190,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     data: userResults.chartData.data,
                     backgroundColor: [
-                        'rgba(231, 111, 81, 0.8)', // Transporte - Naranja/rojo
-                        'rgba(42, 157, 143, 0.8)', // Energía - Verde (bueno)
-                        'rgba(38, 70, 83, 0.8)',   // Alimentación - Azul oscuro
-                        'rgba(244, 162, 97, 0.8)'  // Consumo - Amarillo/naranja
+                        'rgba(231, 111, 81, 0.8)', 
+                        'rgba(42, 157, 143, 0.8)', 
+                        'rgba(38, 70, 83, 0.8)',   
+                        'rgba(244, 162, 97, 0.8)'  
                     ],
                     borderWidth: 0
                 }]
@@ -225,12 +224,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (recycle === 'nunca' || recycle === 'a-veces') tips.push('¡Infórmate sobre los programas de reciclaje de tu municipio! Separar tus residuos es uno de los pasos más fáciles y efectivos que puedes dar.');
         if(tips.length === 0) tips.push('¡Estás haciendo un gran trabajo! Sigue buscando formas de reducir tu impacto y comparte tus conocimientos con amigos y familia.');
         
-        userResults.tips = tips; // Guardar consejos para el PDF
+        userResults.tips = tips; 
         tipsList.innerHTML = tips.map(tip => `<li>${tip}</li>`).join('');
+
         // ===============================
         // GUARDAR EN BASE DE DATOS
         // ===============================
-
         if (typeof guardarUso === "function") {
             guardarUso(userName, "Huella de Carbono", totalTonnes.toFixed(2));
         } else {
@@ -239,97 +238,458 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     
     // --- Lógica de Generación de PDF ---
-    downloadPdfBtn.addEventListener('click', () => {
+
+    // Función mejorada para cargar imágenes (las convierte a Base64 para evitar errores en jsPDF)
+    function cargarImagen(src) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.height = this.naturalHeight;
+                canvas.width = this.naturalWidth;
+                ctx.drawImage(this, 0, 0);
+                resolve(canvas.toDataURL('image/png'));
+            };
+            img.onerror = () => reject(new Error(`No se pudo cargar: ${src}`));
+            img.src = src;
+        });
+    }
+
+    downloadPdfBtn.addEventListener('click', async () => {
+
+        /* ── Loader ── */
+        const loader = document.createElement('div');
+        loader.id = 'pdfLoader';
+        loader.innerHTML = '<div class="ld-spin"></div><p>Generando tu reporte PDF...</p>';
+        Object.assign(loader.style, {
+            position: 'fixed', inset: '0', background: 'rgba(0,0,0,.6)', display: 'flex',
+            flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+            zIndex: '9999', color: '#fff', fontFamily: 'Inter, sans-serif', gap: '14px'
+        });
+        const spin = document.createElement('div');
+        Object.assign(spin.style, {
+            width: '44px', height: '44px', border: '4px solid rgba(255,255,255,.25)',
+            borderTopColor: '#10b981', borderRadius: '50%', animation: 'ldSpin .7s linear infinite'
+        });
+        spin.className = 'ld-spin';
+        loader.prepend(spin);
+        if (!document.getElementById('ldSpinCSS')) {
+            const s = document.createElement('style');
+            s.id = 'ldSpinCSS';
+            s.textContent = '@keyframes ldSpin{to{transform:rotate(360deg)}}';
+            document.head.appendChild(s);
+        }
+        document.body.appendChild(loader);
+
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF('p', 'mm', 'a4');
+        
+        // Cargar los 3 logos  
+        try {
+            const logoUtec = await cargarImagen('../img/LOGO comercial horizontal color.png');
+            const logoUtecVerde = await cargarImagen('../img/utecverde.png');
+            const logoTercero = await cargarImagen('../img/UTEC con ciencia.png'); 
 
-        let pdfHTML = `
-            <header>
-                <h1>Reporte de Huella de Carbono</h1>
-                <div class="subtitle">Generado para: <strong>${userResults.name}</strong> | Fecha: ${new Date().toLocaleDateString('es-ES')}</div>
-            </header>
-            
-            <section class="report-section">
-                <h2>Resultado Principal</h2>
-                <div class="result-summary">
-                    <p>Tu huella de carbono anual es de</p>
-                    <div class="main-result">${userResults.total} t CO₂e</div>
-                    <p class="comparison">El promedio en El Salvador es de 1.27 t CO₂e por persona al año.</p>
-                </div>
-            </section>
+            const W = 210, M = 20, CW = W - M * 2;
+            let y = 0;
 
-            <section class="report-section">
-                <h2>Resumen de tus Respuestas</h2>
-                <table class="summary-table">
-        `;
-        for (const key in userResults.answers) {
-            pdfHTML += `<tr><td>${key}</td><td>${userResults.answers[key]}</td></tr>`;
-        }
-        pdfHTML += `
-                </table>
-            </section>
-<br><br><br><br><br><br><br><br><br><br><br><br><br><br>
-            <section class="report-section">
-                <h2>Desglose de tu Huella</h2>
-                <div class="chart-and-percentage-container">
-                    <div class="chart-placeholder">
-                        <img src="${document.getElementById('resultsChart').toDataURL()}" alt="Gráfico de huella de carbono">
-                    </div>
-                    <div class="percentage-list">
-                        <h3>Distribución Porcentual</h3>
-                        <ul>
-                            <li><span class="label">${userResults.chartData.labels[0]}:</span> <span class="value">${userResults.chartData.percentages[0]}%</span></li>
-                            <li><span class="label">${userResults.chartData.labels[1]}:</span> <span class="value">${userResults.chartData.percentages[1]}%</span></li>
-                            <li><span class="label">${userResults.chartData.labels[2]}:</span> <span class="value">${userResults.chartData.percentages[2]}%</span></li>
-                            <li><span class="label">${userResults.chartData.labels[3]}:</span> <span class="value">${userResults.chartData.percentages[3]}%</span></li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-            
-            <section class="report-section">
-                <h2>Consejos Personalizados para Ti</h2>
-                <ul class="tips-list-pdf">
-        `;
-        userResults.tips.forEach(tip => {
-            pdfHTML += `<li>${tip}</li>`;
-        });
-        pdfHTML += `
-                </ul>
-            </section>
+            const totalVal = parseFloat(userResults.total) || 0;
 
-            <footer>
-                <p>© 2025 Un Planeta Mejor - Trabajando juntos por un El Salvador sostenible.</p>
-            </footer>
-            <div class="page-number">Página 1 de 1</div>
-        `;
-
-        pdfContent.innerHTML = pdfHTML;
-
-        html2canvas(pdfContent, {
-            scale: 2,
-            useCORS: true,
-            logging: false,
-        }).then(canvas => {
-            const imgData = canvas.toDataURL('image/png');
-            const imgWidth = 210;
-            const pageHeight = 295;
-            const imgHeight = (canvas.height * imgWidth) / canvas.width;
-            let heightLeft = imgHeight;
-            let position = 0;
-
-            doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-            heightLeft -= pageHeight;
-
-            while (heightLeft >= 0) {
-                position = heightLeft - imgHeight;
-                doc.addPage();
-                doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-                heightLeft -= pageHeight;
+            /* Determinar nivel */
+            let levelLabel, levelDesc, bCol, bBg;
+            if (totalVal <= 1.0) {
+                levelLabel = 'Bajo impacto';
+                levelDesc = 'Por debajo del promedio salvadore\u00F1o. \u00A1Excelente!';
+                bCol = [22, 163, 74]; bBg = [220, 252, 231];
+            } else if (totalVal <= 2.0) {
+                levelLabel = 'Impacto moderado';
+                levelDesc = 'Cerca del promedio. Hay margen de mejora.';
+                bCol = [217, 119, 6]; bBg = [254, 243, 199];
+            } else {
+                levelLabel = 'Alto impacto';
+                levelDesc = 'Significativamente arriba del promedio nacional.';
+                bCol = [220, 38, 38]; bBg = [254, 226, 226];
             }
 
+            /* ════════ BARRA VERDE SUPERIOR ════════ */
+            doc.setFillColor(16, 185, 129);
+            doc.rect(0, 0, W, 4, 'F');
+
+            /* ════════ ENCABEZADO ════════ */
+            y = 16;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(24);
+            doc.setTextColor(16, 185, 129);
+            doc.text('UtecVerde', M, y);
+
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(107, 114, 128);
+            doc.text('Reporte de Huella de Carbono', M, y + 7);
+
+            y += 16;
+            doc.setDrawColor(229, 231, 235);
+            doc.setLineWidth(0.5);
+            doc.line(M, y, W - M, y);
+
+            /* ════════ DATOS DEL USUARIO ════════ */
+            y += 10;
+            doc.setFontSize(8);
+            doc.setTextColor(156, 163, 175);
+            doc.text('USUARIO', M, y);
+
+            y += 6;
+            const fecha = new Date().toLocaleDateString('es-SV', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(31, 41, 55);
+            doc.text(userResults.name, M, y);
+
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(107, 114, 128);
+            doc.text(fecha, W - M, y, { align: 'right' });
+
+            /* ════════ TARJETA PRINCIPAL ════════ */
+            y += 14;
+            doc.setFillColor(240, 253, 244);
+            doc.roundedRect(M, y, CW, 40, 4, 4, 'F');
+
+            doc.setFontSize(8);
+            doc.setTextColor(16, 185, 129);
+            doc.text('TOTAL DE CO\u2082 EMITIDO (TONELADAS)', M + 10, y + 11);
+
+            doc.setFontSize(30);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(6, 78, 59);
+            doc.text(userResults.total + ' Ton', M + 10, y + 30);
+
+            /* Badge de nivel */
+            const bW = 48, bX = W - M - bW - 8;
+            doc.setFillColor(...bBg);
+            doc.roundedRect(bX, y + 12, bW, 16, 8, 8, 'F');
+            doc.setFontSize(8);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...bCol);
+            doc.text(levelLabel, bX + bW / 2, y + 21.5, { align: 'center' });
+
+            y += 50;
+
+            /* ════════ LÍNEA DE COMPARACIÓN ════════ */
+            doc.setFontSize(8);
+            doc.setTextColor(156, 163, 175);
+            doc.text('COMPARACI\u00D3N CON PROMEDIO NACIONAL', M, y);
+            y += 8;
+
+            const compMax = Math.max(totalVal * 1.4, 2.5);
+            const compBarW = CW - 10;
+            const compBarH = 7;
+            const compFillW = Math.min((totalVal / compMax) * compBarW, compBarW);
+            const compAvgW = (1.27 / compMax) * compBarW;
+
+            doc.setFillColor(243, 244, 246);
+            doc.roundedRect(M, y, compBarW, compBarH, 3, 3, 'F');
+
+            if (compFillW > 0) {
+                doc.setFillColor(16, 185, 129);
+                doc.roundedRect(M, y, Math.max(compFillW, 2), compBarH, 3, 3, 'F');
+            }
+
+            doc.setDrawColor(217, 119, 6);
+            doc.setLineWidth(0.8);
+            doc.line(M + compAvgW, y - 3, M + compAvgW, y + compBarH + 3);
+
+            doc.setFontSize(7);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(217, 119, 6);
+            doc.text('1.27 Ton (promedio SV)', M + compAvgW, y - 5, { align: 'center' });
+
+            y += compBarH + 14;
+
+            /* ════════ DESGLOSE POR CATEGORÍA ════════ */
+            doc.setFontSize(8);
+            doc.setTextColor(156, 163, 175);
+            doc.text('DESGLOSE POR CATEGOR\u00CDA', M, y);
+            y += 8;
+
+            const cats = [
+                { n: 'Transporte',    val: parseFloat(userResults.chartData.data[0]) || 0, c: [231, 111, 81]  },
+                { n: 'Energ\u00EDa',  val: parseFloat(userResults.chartData.data[1]) || 0, c: [42, 157, 143]  },
+                { n: 'Alimentaci\u00F3n', val: parseFloat(userResults.chartData.data[2]) || 0, c: [38, 70, 83]   },
+                { n: 'Consumo',       val: parseFloat(userResults.chartData.data[3]) || 0, c: [244, 162, 97]  }
+            ];
+
+            let maxV = 0;
+            cats.forEach(c => { if (c.val > maxV) maxV = c.val; });
+            if (maxV === 0) maxV = 1;
+
+            cats.forEach(cat => {
+                const barMax = CW - 58;
+
+                doc.setFontSize(9.5);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(55, 65, 81);
+                doc.text(cat.n, M, y + 4);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(31, 41, 55);
+                doc.text(cat.val.toFixed(2) + ' Ton', W - M, y + 4, { align: 'right' });
+
+                y += 7;
+                doc.setFillColor(243, 244, 246);
+                doc.roundedRect(M, y, barMax, 5, 2.5, 2.5, 'F');
+
+                const bw = Math.max((cat.val / maxV) * barMax, 2);
+                doc.setFillColor(...cat.c);
+                doc.roundedRect(M, y, bw, 5, 2.5, 2.5, 'F');
+
+                y += 12;
+            });
+
+            /* ════════ GRÁFICA DE BARRAS VERTICALES ════════ */
+            if (y > 175) { doc.addPage(); y = 20; }
+
+            y += 4;
+            doc.setFontSize(8);
+            doc.setTextColor(156, 163, 175);
+            doc.text('VISUALIZACI\u00D3N COMPARATIVA', M, y);
+            y += 10;
+
+            const chartH = 60;
+            const chartW = CW;
+            const barCount = cats.length;
+            const gap = 14;
+            const singleBarW = (chartW - gap * (barCount + 1)) / barCount;
+
+            doc.setDrawColor(229, 231, 235);
+            doc.setLineWidth(0.3);
+            doc.line(M, y + chartH, M + chartW, y + chartH);
+
+            for (let g = 1; g <= 3; g++) {
+                const gy = y + chartH - (chartH * g / 4);
+                doc.setDrawColor(243, 244, 246);
+                doc.line(M, gy, M + chartW, gy);
+                doc.setFontSize(7);
+                doc.setTextColor(156, 163, 175);
+                doc.text((maxV * g / 4).toFixed(2), M - 3, gy + 1, { align: 'right' });
+            }
+
+            const shortNames = ['Transporte', 'Energ\u00EDa', 'Alimentos', 'Consumo'];
+
+            cats.forEach((cat, i) => {
+                const bx = M + gap + i * (singleBarW + gap);
+                const bh = Math.max((cat.val / maxV) * chartH, 2);
+                const by = y + chartH - bh;
+
+                doc.setFillColor(...cat.c);
+                doc.roundedRect(bx, by, singleBarW, bh, 2, 2, 'F');
+
+                if (cat.val > 0) {
+                    doc.setFontSize(7);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(55, 65, 81);
+                    doc.text(cat.val.toFixed(2), bx + singleBarW / 2, by - 2, { align: 'center' });
+                }
+
+                doc.setFontSize(7);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(107, 114, 128);
+                doc.text(shortNames[i], bx + singleBarW / 2, y + chartH + 5, { align: 'center' });
+            });
+
+            y += chartH + 16;
+
+            /* ════════ RESUMEN DE RESPUESTAS ════════ */
+            if (y > 210) { doc.addPage(); y = 20; }
+
+            doc.setFontSize(8);
+            doc.setTextColor(156, 163, 175);
+            doc.text('TUS RESPUESTAS', M, y);
+            y += 8;
+
+            const answers = userResults.answers;
+            const answerKeys = Object.keys(answers);
+
+            answerKeys.forEach((key, idx) => {
+                if (idx % 2 === 0) {
+                    doc.setFillColor(249, 250, 251);
+                    doc.rect(M, y - 4, CW, 9, 'F');
+                }
+
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(107, 114, 128);
+                doc.text(key, M + 4, y + 1);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(31, 41, 55);
+                doc.text(String(answers[key]), W - M - 4, y + 1, { align: 'right' });
+
+                y += 9;
+            });
+
+            y += 6;
+
+            /* ════════ DISTRIBUCIÓN PORCENTUAL ════════ */
+            if (y > 240) { doc.addPage(); y = 20; }
+
+            doc.setFontSize(8);
+            doc.setTextColor(156, 163, 175);
+            doc.text('DISTRIBUCI\u00D3N PORCENTUAL', M, y);
+            y += 8;
+
+            cats.forEach((cat, i) => {
+                const pct = userResults.chartData.percentages[i];
+
+                const pctBarW = CW - 50;
+                doc.setFillColor(243, 244, 246);
+                doc.roundedRect(M + 40, y - 2.5, pctBarW, 5, 2.5, 2.5, 'F');
+
+                const fillW = Math.max((pct / 100) * pctBarW, 1);
+                doc.setFillColor(...cat.c);
+                doc.roundedRect(M + 40, y - 2.5, fillW, 5, 2.5, 2.5, 'F');
+
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(55, 65, 81);
+                doc.text(cat.n, M, y + 1);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(31, 41, 55);
+                doc.text(pct + '%', W - M, y + 1, { align: 'right' });
+
+                y += 10;
+            });
+
+            y += 6;
+
+            /* ════════ CONSEJOS PERSONALIZADOS ════════ */
+            if (y > 220) { doc.addPage(); y = 20; }
+
+            doc.setFontSize(8);
+            doc.setTextColor(156, 163, 175);
+            doc.text('CONSEJOS PERSONALIZADOS PARA TI', M, y);
+            y += 8;
+
+            userResults.tips.forEach(tip => {
+                doc.setFillColor(16, 185, 129);
+                doc.circle(M + 2.5, y - 0.8, 1.4, 'F');
+
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(75, 85, 99);
+                const rl = doc.splitTextToSize(tip, CW - 14);
+                doc.text(rl, M + 9, y);
+                y += rl.length * 4.2 + 5.5;
+            });
+
+            /* ════════ CONTEXTO INFORMATIVO (Arreglado y Dinámico) ════════ */
+            if (y > 240) { doc.addPage(); y = 20; }
+
+            y += 6;
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            const ctxLine = 'El promedio de huella de carbono en El Salvador es de aproximadamente 1.27 toneladas de CO\u2082e por persona al a\u00F1o, gracias en parte a su matriz energ\u00E9tica basada en fuentes renovables (geotermia e hidroel\u00E9ctrica). El promedio mundial es de 4.7 toneladas.';
+            
+            const splitCtx = doc.splitTextToSize(ctxLine, CW - 16); 
+            const ctxLineHeight = 4; 
+            const ctxPadTitle = 7;
+            const ctxSpaceBetween = 4;
+            const ctxPadBottom = 6;
+            const ctxBoxHeight = ctxPadTitle + ctxSpaceBetween + (splitCtx.length * ctxLineHeight) + ctxPadBottom;
+
+            doc.setFillColor(249, 250, 251);
+            doc.roundedRect(M, y, CW, ctxBoxHeight, 3, 3, 'F');
+
+            doc.setFontSize(8);
+            doc.setTextColor(156, 163, 175);
+            doc.text('DATO DE CONTEXTO', M + 8, y + ctxPadTitle);
+
+            doc.setFontSize(9);
+            doc.setTextColor(75, 85, 99);
+            doc.text(splitCtx, M + 8, y + ctxPadTitle + ctxSpaceBetween); 
+            
+            y += ctxBoxHeight + 6;
+
+            /* ═══════════════════════════════════════
+               SECCIÓN INSTITUCIONAL
+            ════════════════════════════════════════ */
+            if (y > 235) {
+                doc.addPage();
+                y = 30;
+            } else {
+                y += 15;
+            }
+
+            doc.setDrawColor(229, 231, 235);
+            doc.setLineWidth(0.4);
+            doc.line(M, y, W - M, y);
+
+            y += 15;
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.setTextColor(75, 85, 99);
+            doc.text('COMPROMETIDOS CON UN FUTURO SOSTENIBLE', W / 2, y, { align: 'center' });
+
+            y += 10;
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.5);
+            doc.setTextColor(156, 163, 175);
+            doc.text('Este reporte forma parte de una iniciativa de educación ambiental.', W / 2, y, { align: 'center' });
+
+            y += 12;
+
+            // --- Logos (Ajustado para 3 logos) ---
+            const logoWidth = 35; // Reducido un poco para que 3 quepan cómodamente
+            const logoHeight = 25;
+            const espacio = 12;   // Espacio entre cada logo
+
+            // Calcular ancho total: 3 logos + 2 espacios intermedios
+            const totalLogosWidth = (logoWidth * 3) + (espacio * 2);
+            const inicioX = (W - totalLogosWidth) / 2;
+
+            // Logo 1
+            doc.addImage(logoUtec, 'PNG', inicioX, y, logoWidth, logoHeight);
+            
+            // Logo 2
+            doc.addImage(logoUtecVerde, 'PNG', inicioX + logoWidth + espacio, y, logoWidth, logoHeight);
+            
+            // Logo 3
+            doc.addImage(logoTercero, 'PNG', inicioX + 2 * (logoWidth + espacio), y, logoWidth, logoHeight);
+
+            /* ════════ PIE DE PÁGINA (todas las hojas) ════════ */
+            const totalP = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= totalP; i++) {
+                doc.setPage(i);
+                doc.setDrawColor(229, 231, 235);
+                doc.setLineWidth(0.3);
+                doc.line(M, 285, W - M, 285);
+
+                doc.setFontSize(7);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(156, 163, 175);
+                doc.text('Huella de Carbono - UtecVerde', M, 290);
+                doc.text('P\u00E1gina ' + i + ' de ' + totalP, W - M, 290, { align: 'right' });
+
+                doc.setFillColor(16, 185, 129);
+                doc.rect(0, 293, W, 4, 'F');
+            }
+
+            document.body.removeChild(loader);
             doc.save(`Huella_de_Carbono_${userResults.name.replace(/\s+/g, '_')}.pdf`);
-        });
+
+        } catch (error) {
+            console.error("Error al generar el PDF:", error);
+            alert("Hubo un error al cargar las imágenes. Asegúrate de que las rutas de los 3 logos en la carpeta '../img/' sean correctas.");
+            document.body.removeChild(loader);
+        }
     });
 
     // --- Funciones Auxiliares ---

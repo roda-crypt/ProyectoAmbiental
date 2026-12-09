@@ -26,8 +26,8 @@
             <div class="logo">Calculadora de Reciclaje</div>
             <button class="menu-toggle">☰</button>
             <ul class="nav-links">
-                <li><a href="index.html" class="active">Inicio</a></li>
-                <li><a href="../index.html">Calculadoras</a></li>
+                <li><a href="../index.html" class="active">Volver</a></li>
+                <li><a href="index.html">Calculadora</a></li>
             </ul>
         </nav>
     </header>
@@ -36,10 +36,10 @@
     <section id="hero">
         <div id="particles-js"></div>
         <div class="hero-content">
-            <h1>Mide tu nivel de Reciclaje</h1>
+            <h1>Mide tu nivel de reciclaje</h1>
             <p>Cada kilogramo cuenta. Descubre tu huella positiva.</p>
             <div class="input-group-hero">
-                <input type="text" id="user-name-hero" placeholder="¿Cuál es tu nombre?">
+                <input type="text" id="user-name-hero" placeholder="Nombre completo">
                 <button class="btn" onclick="startCalculator()">Empezar</button>
             </div>
         </div>
@@ -64,7 +64,7 @@
             </div>
             <div class="material-card">
                 <div class="icon"><i class="fas fa-newspaper"></i></div>
-                <label for="paper">Papel y Cartón (kg)</label>
+                <label for="paper">Papel y cartón (kg)</label>
                 <input type="number" id="paper" placeholder="0" min="0" step="0.1" oninput="updateProgress('paper')">
                 <div class="progress-bar-container">
                     <div class="progress-bar" id="progress-paper"></div>
@@ -72,7 +72,7 @@
             </div>
             <div class="material-card">
                 <div class="icon"><i class="fas fa-drum-steelpan"></i></div>
-                <label for="cans">Latas de Aluminio (kg)</label>
+                <label for="cans">Latas de aluminio (kg)</label>
                 <input type="number" id="cans" placeholder="0" min="0" step="0.1" oninput="updateProgress('cans')">
                 <div class="progress-bar-container">
                     <div class="progress-bar" id="progress-cans"></div>

@@ -22,7 +22,7 @@ function guardarUso(nombreUsuario, calculadora, resultado) {
     console.log("Resultado:", resultado);
     console.log("Datos completos:", datos);
 
-    fetch("http://localhost:3000/guardar", {
+    fetch("http://localhost:3006/guardar", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"

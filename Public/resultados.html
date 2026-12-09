@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Resultados - Utec Verde</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #054b3b;
+            --secondary: #6b7280;
+            --bg: #f8fafc;
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --text: #1f2937;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--white);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar .logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .navbar a {
+            text-decoration: none;
+            color: var(--secondary);
+            font-weight: 500;
+            margin-left: 1.5rem;
+            transition: color 0.3s;
+        }
+
+        .navbar a:hover {
+            color: var(--primary);
+        }
+
+        /* Contenedor Principal */
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 5%;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .header-section p {
+            color: var(--secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Caja de Búsqueda */
+        .search-box {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .search-box button {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-box button:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Tabla de Resultados */
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: none; /* Oculta por defecto */
+        }
+
+        .results-table.show {
+            display: table;
+        }
+
+        .results-table thead {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .results-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .results-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .results-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .results-table tbody tr:hover {
+            background: #f0fdf4;
+        }
+
+        .badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-carbon { background: #fee2e2; color: #991b1b; }
+        .badge-energy { background: #dbeafe; color: #1e40af; }
+        .badge-eco { background: #dcfce7; color: #166534; }
+        .badge-water { background: #cffafe; color: #155e75; }
+        .badge-recycle { background: #fef3c7; color: #92400e; }
+
+        /* Mensaje de error o vacío */
+        .message-box {
+            text-align: center;
+            padding: 2rem;
+            background: var(--white);
+            border-radius: 12px;
+            color: var(--secondary);
+            display: none;
+        }
+
+        .message-box.show {
+            display: block;
+        }
+
+        .loader {
+            text-align: center;
+            margin: 2rem 0;
+            display: none;
+        }
+
+        .loader.show {
+            display: block;
+        }
+
+        .ld-spin {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">Utec Verde</a>
+        <div class="nav-links">
+            <a href="index.html">Volver</a>
+            <a href="resultados.html">Mis Resultados</a>
+        </div>
+    </nav>
+
+    <!-- Contenido -->
+    <div class="container">
+        <div class="header-section">
+            <h1>Consulta tus resultados</h1>
+            <p>Ingresa tu nombre para ver el historial de tus cálculos ambientales.</p>
+        </div>
+
+        <!-- Caja de Búsqueda -->
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Escribe tu nombre completo" onkeypress="handleKeyPress(event)">
+            <button onclick="buscarRegistros()">Buscar</button>
+        </div>
+
+        <!-- Loader -->
+        <div class="loader" id="loader">
+            <div class="ld-spin"></div>
+            <p style="margin-top: 1rem; color: var(--secondary);">Buscando registros...</p>
+        </div>
+
+        <!-- Mensaje (Error o Vacío) -->
+        <div class="message-box" id="messageBox"></div>
+
+        <!-- Tabla de Resultados -->
+        <table class="results-table" id="resultsTable">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Resultado</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Los datos se insertarán aquí mediante JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Función para detectar la tecla "Enter" en el input
+        function handleKeyPress(event) {
+            if (event.key === "Enter") {
+                buscarRegistros();
+            }
+        }
+
+        async function buscarRegistros() {
+            const nombre = document.getElementById('searchInput').value.trim();
+            const loader = document.getElementById('loader');
+            const messageBox = document.getElementById('messageBox');
+            const table = document.getElementById('resultsTable');
+            const tableBody = document.getElementById('tableBody');
+
+            if (nombre === '') {
+                alert('Por favor ingresa un nombre.');
+                return;
+            }
+
+            // Mostrar loader, ocultar tabla y mensajes previos
+            loader.classList.add('show');
+            table.classList.remove('show');
+            messageBox.classList.remove('show');
+            tableBody.innerHTML = '';
+
+            try {
+                // =========================================================
+                // CONEXIÓN REAL A TU BASE DE DATOS
+                // =========================================================
+                const response = await fetch(`http://localhost:3006/registros?nombre=${encodeURIComponent(nombre)}`);
+                
+                if (!response.ok) throw new Error("Error en el servidor");
+                
+                let data = await response.json();
+
+                // DOBLE FILTRO (Seguridad): Si tu backend devuelve todos los registros, 
+                // filtramos en el frontend para mostrar solo los del usuario buscado.
+                data = data.filter(d => d.nombre.toLowerCase() === nombre.toLowerCase());
+                
+                loader.classList.remove('show');
+
+                if (data.length === 0) {
+                    messageBox.innerHTML = `<h3>No se encontraron registros</h3><p>No hay cálculos guardados para el nombre: <strong>${nombre}</strong>.</p>`;
+                    messageBox.classList.add('show');
+                } else {
+                    // Llenar la tabla con los datos
+                    data.forEach(registro => {
+                        const row = document.createElement('tr');
+                        
+                        // Formatear fecha
+                        let fechaFormateada = registro.fecha;
+                        try {
+                            const fechaObj = new Date(registro.fecha.replace(' ', 'T'));
+                            fechaFormateada = fechaObj.toLocaleDateString('es-SV', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                        } catch(e) {}
+
+                        // Asignar clase al badge según la categoría (usando el campo 'calculadora')
+                        let badgeClass = '';
+                        let categoria = registro.calculadora || 'Otro';
+                        let catLower = categoria.toLowerCase();
+                        
+                        if(catLower.includes('carbono')) badgeClass = 'badge-carbon';
+                        else if(catLower.includes('energ')) badgeClass = 'badge-energy';
+                        else if(catLower.includes('ecológ')) badgeClass = 'badge-eco';
+                        else if(catLower.includes('hídrica') || catLower.includes('hidrica')) badgeClass = 'badge-water';
+                        else if(catLower.includes('reciclaje')) badgeClass = 'badge-recycle';
+
+                        row.innerHTML = `
+                            <td>${fechaFormateada}</td>
+                            <td>${registro.nombre}</td>
+                            <td><span class="badge ${badgeClass}">${categoria}</span></td>
+                            <td><strong>${registro.resultado}</strong></td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                    table.classList.add('show');
+                }
+
+            } catch (error) {
+                console.error("Error al buscar:", error);
+                loader.classList.remove('show');
+                messageBox.innerHTML = `<h3>Ocurrió un error</h3><p>Hubo un problema al consultar la base de datos. Verifica que el servidor (localhost:3006) esté activo.</p>`;
+                messageBox.classList.add('show');
+            }
+        }
+    </script>
+</body>
+</html>

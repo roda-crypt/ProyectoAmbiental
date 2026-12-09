@@ -50,15 +50,17 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             
             // Actualizar la barra de llenado
-            fillBar.style.width = percentage + '%';
+            if (fillBar) fillBar.style.width = percentage + '%';
             
             // Cambiar color basado en el valor
-            if (percentage < 33) {
-                fillBar.style.background = 'linear-gradient(90deg, #4caf50, #66bb6a)';
-            } else if (percentage < 66) {
-                fillBar.style.background = 'linear-gradient(90deg, #ff9800, #ffa726)';
-            } else {
-                fillBar.style.background = 'linear-gradient(90deg, #f44336, #ef5350)';
+            if (fillBar) {
+                if (percentage < 33) {
+                    fillBar.style.background = 'linear-gradient(90deg, #4caf50, #66bb6a)';
+                } else if (percentage < 66) {
+                    fillBar.style.background = 'linear-gradient(90deg, #ff9800, #ffa726)';
+                } else {
+                    fillBar.style.background = 'linear-gradient(90deg, #f44336, #ef5350)';
+                }
             }
         }
         
@@ -312,164 +314,289 @@ function createChart(food, home, transport, consumption) {
     });
 }
 
-// Generate PDF
-function generatePDF() {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
-    
-    const totalWater = document.getElementById('totalWaterAmount').textContent;
-    const foodWater = document.getElementById('foodWater').textContent;
-    const homeWater = document.getElementById('homeWater').textContent;
-    const transportWater = document.getElementById('transportWater').textContent;
-    const consumptionWater = document.getElementById('consumptionWater').textContent;
-    
-    doc.setTextColor(66, 66, 66);
-    doc.setFontSize(12);
-    doc.text(`Nombre: ${userName}`, 30, 58);
-    doc.text(`Fecha: ${new Date().toLocaleDateString('es-ES')}`, 30, 65);
+// Función para convertir imágenes locales a Base64 (Evita errores en jsPDF)
+function cargarImagen(src) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'Anonymous';
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.height = this.naturalHeight;
+            canvas.width = this.naturalWidth;
+            ctx.drawImage(this, 0, 0);
+            resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => reject(new Error(`No se pudo cargar: ${src}`));
+        img.src = src;
+    });
+}
 
-    // HEADER WITH GRADIENT EFFECT
-    doc.setFillColor(2, 136, 209);
-    doc.rect(0, 0, 210, 40, 'F');
-    
-    // Add subtle gradient lines
-    for(let i = 0; i < 5; i++) {
-        doc.setFillColor(3, 169, 244);
-        doc.setGState(new doc.GState({opacity: 0.1 - (i * 0.02)}));
-        doc.rect(0, 40 - (i * 2), 210, 2, 'F');
+// Generate PDF
+async function generatePDF() {
+    /* ── Loader visual ── */
+    const loader = document.createElement('div');
+    loader.id = 'pdfLoader';
+    loader.innerHTML = '<div class="ld-spin"></div><p>Generando tu reporte PDF…</p>';
+    Object.assign(loader.style, {
+        position: 'fixed', inset: '0', background: 'rgba(0,0,0,.55)', display: 'flex',
+        flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+        zIndex: '9999', color: '#fff', fontFamily: 'Inter,sans-serif', gap: '14px'
+    });
+    const spin = document.createElement('div');
+    Object.assign(spin.style, {
+        width: '44px', height: '44px', border: '4px solid rgba(255,255,255,.25)',
+        borderTopColor: '#10b981', borderRadius: '50%', animation: 'ldSpin .7s linear infinite'
+    });
+    spin.className = 'ld-spin';
+    loader.prepend(spin);
+    if (!document.getElementById('ldSpinCSS')) {
+        const s = document.createElement('style');
+        s.id = 'ldSpinCSS';
+        s.textContent = '@keyframes ldSpin{to{transform:rotate(360deg)}}';
+        document.head.appendChild(s);
     }
-    doc.setGState(new doc.GState({opacity: 1}));
-    
-    // Logo and Title
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(24);
-    doc.setFont(undefined, 'bold');
-    doc.text('Calculadora de Huella Hídrica', 105, 20, { align: 'center' });
-    
-    doc.setFontSize(12);
-    doc.setFont(undefined, 'normal');
-    doc.text('Reporte de Huella Hídrica', 105, 30, { align: 'center' });
-    
-    // USER INFO SECTION
-    doc.setFillColor(245, 245, 245);
-    doc.rect(20, 50, 170, 30, 'F');
-    
-    doc.setTextColor(66, 66, 66);
-    doc.setFontSize(12);
-    doc.setFont(undefined, 'normal');
-    doc.text(`Nombre: ${userName}`, 30, 58);
-    doc.text(`Fecha: ${new Date().toLocaleDateString('es-ES')}`, 30, 65);
-    
-    // MAIN RESULT WITH DESIGN
-    doc.setFillColor(2, 136, 209);
-    doc.roundedRect(20, 90, 170, 60, 10, 10, 'F');
-    
-    // Add water drop icon (simulated with circles)
-    doc.setFillColor(255, 255, 255);
-    doc.circle(50, 120, 15, 'F');
-    doc.setFillColor(2, 136, 209);
-    doc.circle(50, 125, 10, 'F');
-    
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(32);
-    doc.setFont(undefined, 'bold');
-    doc.text(`${totalWater} L`, 105, 115, { align: 'center' });
-    
-    doc.setFontSize(14);
-    doc.setFont(undefined, 'normal');
-    doc.text('litros por día', 105, 130, { align: 'center' });
-    
-    // COMPARISON SECTION
-    doc.setTextColor(66, 66, 66);
-    doc.setFontSize(11);
-    doc.setFont(undefined, 'italic');
-    const comparisonText = document.getElementById('waterComparison').textContent;
-    const lines = doc.splitTextToSize(comparisonText, 160);
-    doc.text(lines, 105, 165, { align: 'center' });
-    
-    // DETAILED BREAKDOWN SECTION
-    doc.setFillColor(0, 188, 212);
-    doc.rect(20, 180, 170, 10, 'F');
-    
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(12);
-    doc.setFont(undefined, 'bold');
-    doc.text('Desglose por Categoría', 105, 187, { align: 'center' });
-    
-    // Category boxes with colors
-    const categories = [
-        { name: 'Alimentación', value: foodWater, color: [255, 107, 107] },
-        { name: 'Hogar', value: homeWater, color: [78, 205, 196] },
-        { name: 'Transporte', value: transportWater, color: [247, 183, 49] },
-        { name: 'Consumo', value: consumptionWater, color: [95, 39, 205] }
-    ];
-    
-    let yPos = 205;
-    categories.forEach((cat, index) => {
-        // Background box
-        doc.setFillColor(...cat.color);
-        doc.setGState(new doc.GState({opacity: 0.1}));
-        doc.rect(30, yPos - 5, 150, 20, 'F');
-        doc.setGState(new doc.GState({opacity: 1}));
+    document.body.appendChild(loader);
+
+    try {
+        // Cargar los 3 logos
+        const logoUtec = await cargarImagen('../img/LOGO comercial horizontal color.png');
+        const logoUtecVerde = await cargarImagen('../img/utecverde.png');
+        const logoTercero = await cargarImagen('../img/UTEC con ciencia.png');
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'mm', 'a4');
+        const W = 210, M = 20, CW = W - M * 2;
+        let y = 0;
         
-        // Category name
+        const totalWater = document.getElementById('totalWaterAmount').textContent;
+        const foodWater = document.getElementById('foodWater').textContent;
+        const homeWater = document.getElementById('homeWater').textContent;
+        const transportWater = document.getElementById('transportWater').textContent;
+        const consumptionWater = document.getElementById('consumptionWater').textContent;
+        
+        // HEADER WITH GRADIENT EFFECT
+        doc.setFillColor(2, 136, 209);
+        doc.rect(0, 0, W, 35, 'F');
+        
+        // Logo and Title
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(22);
+        doc.text('Calculadora de Huella Hídrica', W / 2, 18, { align: 'center' });
+        
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'normal');
+        doc.text('Reporte de Huella Hídrica', W / 2, 27, { align: 'center' });
+        
+        // USER INFO SECTION
+        y = 45;
+        doc.setFillColor(245, 250, 255);
+        doc.roundedRect(M, y, CW, 20, 4, 4, 'F');
+        
         doc.setTextColor(66, 66, 66);
         doc.setFontSize(11);
-        doc.setFont(undefined, 'bold');
-        doc.text(cat.name, 40, yPos + 5);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Nombre: ${userName}`, M + 5, y + 8);
+        doc.text(`Fecha: ${new Date().toLocaleDateString('es-ES')}`, M + 5, y + 15);
         
-        // Value
-        doc.setTextColor(...cat.color);
-        doc.setFont(undefined, 'bold');
-        doc.text(cat.value, 160, yPos + 5, { align: 'right' });
+        // MAIN RESULT WITH DESIGN
+        y += 28;
+        doc.setFillColor(2, 136, 209);
+        doc.roundedRect(M, y, CW, 40, 6, 6, 'F');
         
-        yPos += 25;
-    });
-    
-    // TIPS SECTION
-    doc.setFillColor(245, 245, 245);
-    doc.roundedRect(20, yPos, 170, 40, 10, 10, 'F');
-    
-    doc.setFillColor(3, 169, 244);
-    doc.circle(35, yPos + 10, 5, 'F');
-    
-    doc.setTextColor(66, 66, 66);
-    doc.setFontSize(10);
-    doc.setFont(undefined, 'bold');
-    doc.text('Consejo Principal:', 50, yPos + 10);
-    
-    doc.setFont(undefined, 'normal');
-    doc.setFont(undefined, 'italic');
-    const tip = 'Reduce el tiempo de ducha y aumenta el consumo de vegetales locales para disminuir tu huella hídrica.';
-    const tipLines = doc.splitTextToSize(tip, 140);
-    doc.text(tipLines, 35, yPos + 20);
-    
-    // FOOTER
-    doc.setFillColor(2, 136, 209);
-    doc.rect(0, 280, 210, 20, 'F');
-    
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(9);
-    doc.setFont(undefined, 'normal');
-    doc.text('© 2026 Calculadora de Huella Hídrica - Protegiendo el agua, protegiendo el futuro', 105, 290, { align: 'center' });
-    
-    // Save the PDF
-    doc.save(`huella_hidrica_${Date.now()}.pdf`);
+        // Add water drop icon (simulated with circles)
+        doc.setFillColor(255, 255, 255);
+        doc.circle(M + 20, y + 20, 10, 'F');
+        doc.setFillColor(2, 136, 209);
+        doc.circle(M + 20, y + 23, 7, 'F');
+        
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(28);
+        doc.setFont('helvetica', 'bold');
+        doc.text(`${totalWater} L`, W / 2, y + 18, { align: 'center' });
+        
+        doc.setFontSize(12);
+        doc.setFont('helvetica', 'normal');
+        doc.text('litros por día', W / 2, y + 28, { align: 'center' });
+
+        // COMPARISON SECTION
+        y += 50;
+        doc.setTextColor(66, 66, 66);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'italic');
+        const comparisonText = document.getElementById('waterComparison').textContent;
+        const lines = doc.splitTextToSize(comparisonText, CW - 10);
+        doc.text(lines, W / 2, y, { align: 'center' });
+        y += lines.length * 5 + 5;
+        
+        // DETAILED BREAKDOWN SECTION
+        y += 5;
+        doc.setFillColor(0, 188, 212);
+        doc.roundedRect(M, y, CW, 8, 2, 2, 'F');
+        
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Desglose por Categoría', W / 2, y + 5.5, { align: 'center' });
+        
+        // Category boxes with colors
+        const categories = [
+            { name: 'Alimentación', value: foodWater, color: [255, 107, 107] },
+            { name: 'Hogar', value: homeWater, color: [78, 205, 196] },
+            { name: 'Transporte', value: transportWater, color: [247, 183, 49] },
+            { name: 'Consumo', value: consumptionWater, color: [95, 39, 205] }
+        ];
+        
+        y += 14;
+        categories.forEach((cat) => {
+            // Background box
+            doc.setFillColor(248, 252, 255);
+            doc.rect(M, y - 4, CW, 12, 'F');
+            
+            // Category name
+            doc.setTextColor(66, 66, 66);
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'bold');
+            doc.text(cat.name, M + 5, y + 3);
+            
+            // Value
+            doc.setTextColor(...cat.color);
+            doc.text(cat.value, W - M - 5, y + 3, { align: 'right' });
+            
+            y += 14;
+        });
+        
+        // TIPS SECTION
+        y += 2;
+        doc.setFillColor(245, 245, 245);
+        doc.roundedRect(M, y, CW, 22, 4, 4, 'F');
+        
+        doc.setFillColor(3, 169, 244);
+        doc.circle(M + 8, y + 8, 3, 'F');
+        
+        doc.setTextColor(66, 66, 66);
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Consejo Principal:', M + 15, y + 9);
+        
+        doc.setFont('helvetica', 'normal');
+        const tip = 'Reduce el tiempo de ducha y aumenta el consumo de vegetales locales para disminuir tu huella hídrica.';
+        const tipLines = doc.splitTextToSize(tip, CW - 20);
+        doc.text(tipLines, M + 8, y + 15);
+        
+        y += 30;
+
+        /* ════════ CONTEXTO INFORMATIVO (Dinámico) ════════ */
+        if (y > 240) { doc.addPage(); y = 20; }
+
+        y += 2;
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        const ctxLine = 'El promedio mundial de consumo de agua dulce por persona es de aproximadamente 3,800 litros diarios. En El Salvador, aunque el recurso hídrico es abundante, la distribución y contaminación afectan su disponibilidad. El uso eficiente en el hogar es clave para asegurar este recurso para futuras generaciones.';
+        
+        const splitCtx = doc.splitTextToSize(ctxLine, CW - 16); 
+        const ctxLineHeight = 4; 
+        const ctxPadTitle = 7;
+        const ctxSpaceBetween = 4;
+        const ctxPadBottom = 6;
+        const ctxBoxHeight = ctxPadTitle + ctxSpaceBetween + (splitCtx.length * ctxLineHeight) + ctxPadBottom;
+
+        doc.setFillColor(249, 250, 251);
+        doc.roundedRect(M, y, CW, ctxBoxHeight, 3, 3, 'F');
+
+        doc.setFontSize(8);
+        doc.setTextColor(156, 163, 175);
+        doc.text('DATO DE CONTEXTO', M + 8, y + ctxPadTitle);
+
+        doc.setFontSize(9);
+        doc.setTextColor(75, 85, 99);
+        doc.text(splitCtx, M + 8, y + ctxPadTitle + ctxSpaceBetween); 
+        
+        y += ctxBoxHeight + 6;
+
+        /* ═══════════════════════════════════════
+           SECCIÓN INSTITUCIONAL
+        ════════════════════════════════════════ */
+        if (y > 235) {
+            doc.addPage();
+            y = 30;
+        } else {
+            y += 10;
+        }
+
+        doc.setDrawColor(229, 231, 235);
+        doc.setLineWidth(0.4);
+        doc.line(M, y, W - M, y);
+
+        y += 12;
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(75, 85, 99);
+        doc.text('COMPROMETIDOS CON UN FUTURO SOSTENIBLE', W / 2, y, { align: 'center' });
+
+        y += 8;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(156, 163, 175);
+        doc.text('Este reporte forma parte de una iniciativa de educación ambiental.', W / 2, y, { align: 'center' });
+
+        y += 10;
+
+        // --- Logos (3 logos centrados) ---
+        const logoWidth = 35; 
+        const logoHeight = 25;
+        const espacio = 12;   
+
+        const totalLogosWidth = (logoWidth * 3) + (espacio * 2);
+        const inicioX = (W - totalLogosWidth) / 2;
+
+        doc.addImage(logoUtec, 'PNG', inicioX, y, logoWidth, logoHeight);
+        doc.addImage(logoUtecVerde, 'PNG', inicioX + logoWidth + espacio, y, logoWidth, logoHeight);
+        doc.addImage(logoTercero, 'PNG', inicioX + 2 * (logoWidth + espacio), y, logoWidth, logoHeight);
+
+        /* ════════ PIE DE PÁGINA (todas las hojas) ════════ */
+        const totalP = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= totalP; i++) {
+            doc.setPage(i);
+            doc.setDrawColor(229, 231, 235);
+            doc.setLineWidth(0.3);
+            doc.line(M, 285, W - M, 285);
+
+            doc.setFontSize(7);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(156, 163, 175);
+            doc.text('Huella Hídrica - UtecVerde', M, 290);
+            doc.text('P\u00E1gina ' + i + ' de ' + totalP, W - M, 290, { align: 'right' });
+
+            doc.setFillColor(16, 185, 129);
+            doc.rect(0, 293, W, 4, 'F');
+        }
+
+        // Save the PDF
+        doc.save(`huella_hidrica_${Date.now()}.pdf`);
+        document.body.removeChild(loader);
+
+    } catch (error) {
+        console.error("Error al generar el PDF:", error);
+        alert("Hubo un error al cargar las imágenes. Asegúrate de que las rutas de los 3 logos en la carpeta '../img/' sean correctas.");
+        document.body.removeChild(loader);
+    }
 }
 
 // Download PDF Button
-downloadBtn.addEventListener('click', function() {
+downloadBtn.addEventListener('click', async function() {
     // Show loading state
     this.innerHTML = '<span class="loading"></span> Generando PDF...';
     this.disabled = true;
     
-    setTimeout(() => {
-        generatePDF();
+    await generatePDF();
         
-        // Reset button state
-        this.innerHTML = '<i class="fas fa-file-pdf"></i> Descargar PDF';
-        this.disabled = false;
-    }, 1500);
+    // Reset button state
+    this.innerHTML = '<i class="fas fa-file-pdf"></i> Descargar PDF';
+    this.disabled = false;
 });
 
 // Restart Button
@@ -527,17 +654,19 @@ shareBtn.addEventListener('click', function() {
 const mobileMenuBtn = document.getElementById('mobileMenuBtn');
 const nav = document.querySelector('.nav');
 
-mobileMenuBtn.addEventListener('click', function() {
-    nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
-    nav.style.position = 'absolute';
-    nav.style.top = '100%';
-    nav.style.left = '0';
-    nav.style.right = '0';
-    nav.style.background = 'white';
-    nav.style.flexDirection = 'column';
-    nav.style.padding = '1rem';
-    nav.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
-});
+if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener('click', function() {
+        nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+        nav.style.position = 'absolute';
+        nav.style.top = '100%';
+        nav.style.left = '0';
+        nav.style.right = '0';
+        nav.style.background = 'white';
+        nav.style.flexDirection = 'column';
+        nav.style.padding = '1rem';
+        nav.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+    });
+}
 
 // Close mobile menu when clicking on a link
 document.querySelectorAll('.nav-link').forEach(link => {
@@ -591,12 +720,14 @@ updateSteps();
 // Add scroll effect to header
 window.addEventListener('scroll', function() {
     const header = document.querySelector('.header');
-    if (window.scrollY > 100) {
-        header.style.background = 'rgba(255, 255, 255, 0.98)';
-        header.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
-    } else {
-        header.style.background = 'rgba(255, 255, 255, 0.95)';
-        header.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.1)';
+    if (header) {
+        if (window.scrollY > 100) {
+            header.style.background = 'rgba(255, 255, 255, 0.98)';
+            header.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+        } else {
+            header.style.background = 'rgba(255, 255, 255, 0.95)';
+            header.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.1)';
+        }
     }
 });
 
@@ -604,13 +735,15 @@ const userNameInput = document.getElementById('userNameInput');
 const badge = document.getElementById('userBadge');
 const badgeName = document.getElementById('badgeUserName');
 
-userNameInput.addEventListener('input', function() {
-    const name = this.value.trim();
-    
-    if (name !== '') {
-        badge.style.display = 'flex';
-        badgeName.textContent = name;
-    } else {
-        badge.style.display = 'none';
-    }
-});
+if (userNameInput && badge && badgeName) {
+    userNameInput.addEventListener('input', function() {
+        const name = this.value.trim();
+        
+        if (name !== '') {
+            badge.style.display = 'flex';
+            badgeName.textContent = name;
+        } else {
+            badge.style.display = 'none';
+        }
+    });
+}
